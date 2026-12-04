@@ -23,16 +23,20 @@ import (
 
 // Classification is telemetry only: raw native bytes are forwarded unchanged.
 func sourcePendingResponse(status int, raw []byte) bool {
- if status != http.StatusOK { return false }
- var native struct {
-  ErrorCode *string `json:"error_code"`
-  ErrorInfo *string `json:"error_info"`
-  Result struct { Allowed *bool `json:"allowed"` } `json:"result"`
- }
- return json.Unmarshal(raw, &native) == nil && native.ErrorCode != nil &&
-  *native.ErrorCode == "ERR-CONDUIT-CORE" && native.ErrorInfo != nil &&
-  *native.ErrorInfo == "Notification source transaction is still pending." &&
-  native.Result.Allowed == nil
+	if status != http.StatusOK {
+		return false
+	}
+	var native struct {
+		ErrorCode *string `json:"error_code"`
+		ErrorInfo *string `json:"error_info"`
+		Result    struct {
+			Allowed *bool `json:"allowed"`
+		} `json:"result"`
+	}
+	return json.Unmarshal(raw, &native) == nil && native.ErrorCode != nil &&
+		*native.ErrorCode == "ERR-CONDUIT-CORE" && native.ErrorInfo != nil &&
+		*native.ErrorInfo == "Notification source transaction is still pending." &&
+		native.Result.Allowed == nil
 }
 
 func run() error {
