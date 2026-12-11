@@ -1,5 +1,5 @@
 module phorge-isolated-native-rr-owner
 
-go 1.27.3
+go 1.27.5
 
 require golang.org/x/sys v0.49.0

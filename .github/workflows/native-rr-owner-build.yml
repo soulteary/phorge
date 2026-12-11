@@ -43,7 +43,7 @@ jobs:
           python3 -B scripts/ci/focused_workflows.py bind-head --expected-head "$FOCUSED_EXPECTED_HEAD"
       - uses: actions/setup-go@v6
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.5'
           cache: false
       - name: Populate and verify only the locked module dependency
         run: |

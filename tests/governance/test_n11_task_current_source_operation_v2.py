@@ -104,10 +104,10 @@ class CurrentPairParentData(unittest.TestCase):
   with owner(ROOT)as operation:
    ctx=operation._task_contexts[ROOT]
    workflow=ctx.current('.github/workflows/private-mail-wire.yml').decode()
-   self.assertEqual(workflow.count("go-version: '1.27.4'"),1)
+   self.assertEqual(workflow.count("go-version: '1.27.5'"),1)
    self.assertNotIn("go-version: '1.27.3'",workflow)
    lock=json.loads(ctx.current('deploy/acceptance/build-lock.json'))
-   self.assertEqual(lock['images']['go'],'docker.io/library/golang@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280')
+   self.assertEqual(lock['images']['go'],'docker.io/library/golang@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868')
    self.assertEqual(lock['images']['alpine'],'docker.io/library/alpine@sha256:5291449c3df73caf6ed85e649dec1b9e818b39a5d8c871e97afc13e9cd5e8fa8')
 
 if __name__=='__main__':unittest.main()
