@@ -59,6 +59,12 @@ class FocusedInventory(unittest.TestCase):
       self.assertEqual(admission['run'].count(flag),1)
       self.assertEqual(admission['run'].count(m.PROOF_ENV),1)
       admission['run']=admission['run'].replace(flag,'').replace(m.PROOF_ENV+'\n','')
+    expected_go={'native-rr-owner-build.yml':'1.27.3','private-mail-wire.yml':'1.27.4'}
+    if name in expected_go:
+     setup=[step for job in original['jobs'].values() for step in job['steps']
+            if step.get('uses','').startswith('actions/setup-go@')]
+     self.assertEqual([step['with']['go-version'] for step in setup],[expected_go[name]])
+     setup[0]['with']['go-version']='1.27.5'
     self.assertEqual(current['jobs'],security_version(original['jobs']))
     for key in set(original)-{'on','jobs'}:self.assertEqual(current[key],original[key])
  def test_media_build_continuation_refuses_unknown_step_fields_and_commands(self):
@@ -188,10 +194,10 @@ class ReleaseHistoryLiteralData(unittest.TestCase):
   return self.directory_predecessor.get(path,self.handoff_predecessor.get(path,(ROOT/path).read_bytes()))
  def test_all_21_current_payloads_roundtrip_and_original_parent_pins_still_match(self):
   # Retain the original 21 targets and the reviewed caller and self-check inputs.
-  self.assertEqual(len(self.doc['files']),29+len(self.scope.WIKI_RETIREMENT_HISTORY_PATHS)+len(self.scope.PHP_SECURITY_HISTORY_PATHS))
+  self.assertEqual(len(self.doc['files']),29+len(self.scope.WIKI_RETIREMENT_HISTORY_PATHS)+len(self.scope.PHP_SECURITY_HISTORY_PATHS)+len(self.scope.GO_TOOLCHAIN_HISTORY_PATHS))
   extra={'support/governance/recovery/native-writer-rr-ci-profile.php', 'tests/governance/test_native_rr_ci_anchor.py', 'src/applications/config/check/PhabricatorWebServerSetupCheck.php', 'src/applications/config/check/__tests__/PhabricatorSetupCheckTestCase.php'}
   extra.update(['src/applications/almanac/controller/AlmanacBindingEditController.php', 'src/applications/almanac/query/AlmanacDeviceSearchEngine.php', 'src/applications/almanac/query/AlmanacServiceSearchEngine.php', 'src/infrastructure/internationalization/translation/PhabricatorChineseTranslation.php'])
-  extra |= self.scope.WIKI_RETIREMENT_HISTORY_PATHS | self.scope.PHP_SECURITY_HISTORY_PATHS
+  extra |= self.scope.WIKI_RETIREMENT_HISTORY_PATHS | self.scope.PHP_SECURITY_HISTORY_PATHS | self.scope.GO_TOOLCHAIN_HISTORY_PATHS
   self.assertTrue(extra <= set(self.doc['files']))
   self.assertEqual(hashlib.sha256(json.dumps(sorted(set(self.doc['files'])-extra),separators=(',',':')).encode()).hexdigest(),'2fc0c75cbf1640a24ee30a9c241d2636d555f9b64fa891df2df9cc2bfd1be38c')
   parent=json.loads((ROOT/self.scope.BASELINE).read_bytes())['entries']

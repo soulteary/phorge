@@ -55,7 +55,7 @@
     },
     ".github/workflows/native-rr-owner-build.yml": {
       "current_bytes": 2978,
-      "current_sha256": "42c30097c96481a00eddc9800c14ed4c4644bab62b6806684967eba1bac93a50",
+      "current_sha256": "9667067750a4f0c87632ad4feebae7cf05d46d361b8917fce0bcc76c29ac8461",
       "target_bytes": 3380,
       "target_sha256": "025e5f5d8d9eb73952539c7bf8efb7c66b62c06de5c19aab9b3d9df69d04a432",
       "edits": [
@@ -78,6 +78,11 @@
           "offset": 1106,
           "current": "      - name: Require exact full-tier caller checkpoint\n        env:\n          FOCUSED_EXPECTED_HEAD: ${{ inputs.expected_head }}\n        run: |\n          python3 -B scripts/ci/focused_workflows.py bind-head --expected-head \"$FOCUSED_EXPECTED_HEAD\"\n",
           "parent": ""
+        },
+        {
+          "offset": 1431,
+          "current": "5",
+          "parent": "3"
         },
         {
           "offset": 2227,
@@ -286,7 +291,7 @@
     },
     "tests/governance/native_rr_ci/build_owner.py": {
       "current_bytes": 8981,
-      "current_sha256": "6f4cac57b399e216cca2e5dd6802efe7f8e07108c2eacd629aa3c4878b1084d8",
+      "current_sha256": "78285f8142f0e0134d6246e078b66e36b6e376f2a657027d22c3b0bb320b746c",
       "target_bytes": 6675,
       "target_sha256": "8eebd8ef68100d8d33b5c6404345958d96ef193dfc0036bf89c0484c1853a518",
       "edits": [
@@ -304,6 +309,11 @@
           "offset": 2256,
           "current": " workflow=env.get('GITHUB_WORKFLOW_REF')\n direct=workflow=='soulteary/phorge/.github/workflows/native-rr-owner-build.yml@'+ref\n release=workflow=='soulteary/phorge/.github/workflows/container-image.yml@'+ref\n if env.get('GITHUB_JOB')!='owner-build'or not(direct or release):raise ValueError('fixed reviewed workflow/job required')\n if release:\n  tag=env.get('NATIVE_RR_RELEASE_TAG','')\n  if env.get('GITHUB_REPOSITORY')!='soulteary/phorge'or event!='workflow_dispatch'or not re.fullmatch(r'20[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}-r[1-9][0-9]*',tag)or ref!='refs/tags/'+tag:raise ValueError('exact immutable release caller required')\n  datetime.datetime.strptime(tag.split('-')[0],'%Y.%m.%d')\n  if env.get('NATIVE_RR_WORKFLOW_SHA')!=head or env.get('NATIVE_RR_EXPECTED_HEAD')!=head:raise ValueError('same-source release workflow and input required')\n  payload=release_event(env)\n  if payload['inputs'].get('release_tag')!=tag or payload['repository'].get('full_name')!='soulteary/phorge':raise ValueError('actual release event does not match caller')\n  if command(['git','-C',str(ROOT),'rev-parse','--verify','refs/tags/'+tag+'^{commit}']).decode().strip()!=head:raise ValueError('actual release tag commit required')\n",
           "parent": " if env.get('GITHUB_JOB')!='owner-build'or env.get('GITHUB_WORKFLOW_REF')!='soulteary/phorge/.github/workflows/native-rr-owner-build.yml@'+ref:raise ValueError('fixed reviewed workflow/job required')\n"
+        },
+        {
+          "offset": 6254,
+          "current": "5",
+          "parent": "3"
         }
       ]
     },
@@ -433,7 +443,7 @@
     },
     "tests/governance/test_native_rr_ci_provenance.py": {
       "current_bytes": 14803,
-      "current_sha256": "a07c399413fe8dd19f949c552e647cae18d61fefb1a700fbce9be8593345913f",
+      "current_sha256": "b6c98481c3176080e754cb6a29d7feea140d5062a3df7dcf8c5658be6316071c",
       "target_bytes": 9649,
       "target_sha256": "08e073c5af1b50f8f5e699d9d7d4bfa05da7730259dc0d46201ac838f67551cb",
       "edits": [
@@ -443,9 +453,19 @@
           "parent": "import copy,importlib.util,hashlib,json,os,sys,tempfile,unittest\n"
         },
         {
+          "offset": 406,
+          "current": "5",
+          "parent": "3"
+        },
+        {
           "offset": 2346,
           "current": " def release_env(self):\n  tag='2026.11.19-r1';ref='refs/tags/'+tag\n  temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup)\n  event=Path(temporary.name).resolve()/'event.json'\n  event.write_text(json.dumps({'inputs':{'release_tag':tag},'repository':{'full_name':'soulteary/phorge'}}))\n  return {'GITHUB_ACTIONS':'true','RUNNER_OS':'Linux','RUNNER_ARCH':'X64','GITHUB_SHA':REV,\n   'GITHUB_RUN_ID':'12','GITHUB_RUN_ATTEMPT':'1','GITHUB_EVENT_NAME':'workflow_dispatch',\n   'GITHUB_REF':ref,'GITHUB_JOB':'owner-build','GITHUB_REPOSITORY':'soulteary/phorge',\n   'GITHUB_WORKFLOW_REF':'soulteary/phorge/.github/workflows/container-image.yml@'+ref,\n   'NATIVE_RR_EXPECTED_HEAD':REV,'NATIVE_RR_WORKFLOW_SHA':REV,'NATIVE_RR_RELEASE_TAG':tag,\n   'GITHUB_EVENT_PATH':str(event)}\n def test_release_reusable_caller_binds_actual_tag_and_same_source(self):\n  with patch.object(b,'command',return_value=(REV+'\\n').encode())as git:\n   result=b.ci_identity(self.release_env(),REV)\n  git.assert_called_once_with(['git','-C',str(b.ROOT),'rev-parse','--verify','refs/tags/2026.11.19-r1^{commit}'])\n  self.assertEqual(result['source_kind'],'workflow-dispatch-checkout')\n  self.assertEqual(result['source_revision'],REV)\n  self.assertFalse(result['PR_head_measured'])\n def test_release_identity_tampering_and_tag_resolution_refused(self):\n  env=self.release_env()\n  with patch.object(b,'command',return_value=(REV+'\\n').encode()):\n   for key in env:\n    for value in ('unknown',''):\n     bad=env.copy();bad[key]=value\n     with self.subTest(key=key,value=value),self.assertRaises(ValueError):b.ci_identity(bad,REV)\n   for tag in ('2026.02.30-r1','2026.11.19-r0','latest','2026.11.19-r1/other'):\n    bad=env.copy();bad.update(NATIVE_RR_RELEASE_TAG=tag,GITHUB_REF='refs/tags/'+tag,\n     GITHUB_WORKFLOW_REF='soulteary/phorge/.github/workflows/container-image.yml@refs/tags/'+tag)\n    with self.subTest(tag=tag),self.assertRaises(ValueError):b.ci_identity(bad,REV)\n   for workflow in ('other.yml','release-full.yml','native-rr-owner-build.yml.extra'):\n    bad=env.copy();bad['GITHUB_WORKFLOW_REF']='soulteary/phorge/.github/workflows/'+workflow+'@'+env['GITHUB_REF']\n    with self.subTest(workflow=workflow),self.assertRaises(ValueError):b.ci_identity(bad,REV)\n  with patch.object(b,'command',return_value=('b'*40+'\\n').encode()),self.assertRaises(ValueError):b.ci_identity(env,REV)\n  with patch.object(b,'command',side_effect=RuntimeError('missing tag')),self.assertRaises(RuntimeError):b.ci_identity(env,REV)\n def test_release_actual_event_not_environment_claim(self):\n  env=self.release_env();event=Path(env['GITHUB_EVENT_PATH'])\n  for value in ({'inputs':{'release_tag':'2026.11.19-r2'},'repository':{'full_name':'soulteary/phorge'}},\n                {'inputs':{'release_tag':env['NATIVE_RR_RELEASE_TAG']},'repository':{'full_name':'foreign/phorge'}},\n                {'inputs':{},'repository':{'full_name':'soulteary/phorge'}},[],{'inputs':[]}):\n   event.write_text(json.dumps(value))\n   with patch.object(b,'command',side_effect=AssertionError('tag query before event admission')),self.assertRaises(ValueError):b.ci_identity(env,REV)\n  event.write_text('{\"inputs\":{\"release_tag\":\"2026.11.19-r1\",\"release_tag\":\"2026.11.19-r1\"},\"repository\":{\"full_name\":\"soulteary/phorge\"}}')\n  with self.assertRaises(ValueError):b.ci_identity(env,REV)\n def test_release_event_size_and_metadata_change_refused(self):\n  env=self.release_env();event=Path(env['GITHUB_EVENT_PATH'])\n  event.write_bytes(b' '*(1048576+1))\n  with self.assertRaises(ValueError):b.release_event(env)\n  event.write_text(json.dumps({'inputs':{'release_tag':env['NATIVE_RR_RELEASE_TAG']},'repository':{'full_name':'soulteary/phorge'}}))\n  before=event.stat();fields=('st_dev','st_ino','st_mode','st_uid','st_gid','st_nlink','st_size','st_mtime_ns','st_ctime_ns')\n  changed=types.SimpleNamespace(**{k:getattr(before,k)+(1 if k=='st_mtime_ns' else 0)for k in fields})\n  with patch.object(b.os,'fstat',side_effect=[before,changed]),self.assertRaises(ValueError):b.release_event(env)\n  target=event.with_name('target.json');event.replace(target);event.symlink_to(target)\n  with self.assertRaises(ValueError):b.ci_identity(env,REV)\n def test_direct_dispatch_backcompat_needs_no_release_inputs(self):\n  env=self.release_env();env['GITHUB_REF']='refs/heads/main'\n  env['GITHUB_WORKFLOW_REF']='soulteary/phorge/.github/workflows/native-rr-owner-build.yml@refs/heads/main'\n  for key in ('NATIVE_RR_RELEASE_TAG','NATIVE_RR_EXPECTED_HEAD','NATIVE_RR_WORKFLOW_SHA','GITHUB_REPOSITORY'):env.pop(key)\n  with patch.object(b,'command',side_effect=AssertionError('direct path must not resolve release tag')):\n   self.assertEqual(b.ci_identity(env,REV)['source_kind'],'workflow-dispatch-checkout')\n def test_rr_workflow_passes_explicit_same_source_release_context(self):\n  workflow=(ROOT/'.github/workflows/native-rr-owner-build.yml').read_text()\n  for line in ('NATIVE_RR_EXPECTED_HEAD: ${{ inputs.expected_head }}',\n               'NATIVE_RR_WORKFLOW_SHA: ${{ github.workflow_sha }}',\n               'NATIVE_RR_RELEASE_TAG: ${{ github.event.inputs.release_tag }}'):\n   self.assertEqual(workflow.count(line),1)\n",
           "parent": ""
+        },
+        {
+          "offset": 11199,
+          "current": "5",
+          "parent": "3"
         }
       ]
     },
@@ -3003,7 +3023,7 @@
     },
     "support/governance/media-session-ci/prepare.py": {
       "current_bytes": 3128,
-      "current_sha256": "1559b93e1990b2424d4ed9dd85bee88557f9c815de3267ac3a1a6d917ffaa598",
+      "current_sha256": "9a8162626d3ea1e39e0232df3c0c42a3944c83e65b2c9a4f881081a2ab5582f5",
       "target_bytes": 1383,
       "target_sha256": "00ed4d415a8d84cb0dda4556279ac56c3f07e6c4aece3a2a0532016a36e2a127",
       "edits": [
@@ -3019,7 +3039,7 @@
         },
         {
           "offset": 367,
-          "current": "BUILD_LOCK_SHA='39d9998c8dc6702f537c216cfebe0f15a25ad2cadae1d4fd769ae45fbd815ea9'\ndef build_arguments(root):\n raw=(Path(root)/'deploy/acceptance/build-lock.json').read_bytes()\n if hashlib.sha256(raw).hexdigest()!=BUILD_LOCK_SHA:raise ValueError('unreviewed build lock')\n lock=json.loads(raw)\n return ['--build-arg', 'PHP_BASE_IMAGE='+lock['images']['php'], '--build-arg', 'APCU_VERSION='+lock['apcu'], '--build-arg', 'APCU_SHA256='+lock['apcuSHA256'], '--build-arg', 'DEBIAN_SNAPSHOT='+lock['debianSnapshot']]\ndef build_runtime(root,iidfile,configdir):\n args=build_arguments(root)\n subprocess.run(['/usr/bin/docker','--config',str(configdir),'--host','unix:///var/run/docker.sock','build','--iidfile',str(iidfile)]+args+['--file',str(Path(root)/'Dockerfile'),str(root)],env={'PATH':os.defpath},check=True,stdout=subprocess.DEVNULL,timeout=1200)\n value=Path(iidfile).read_text().strip()\n if not re.fullmatch('sha256:[a-f0-9]{64}',value):raise ValueError('exact built image ID required')\n return value\n\ndef bind(output,php_image_id):\n if type(php_image_id)is not str or not re.fullmatch('sha256:[a-f0-9]{64}',php_image_id):raise ValueError('exact built image ID required')\n",
+          "current": "BUILD_LOCK_SHA='326365d5549659bb285dde95059e3daf7bc33f26ce7191efa9c8428e1255fcdc'\ndef build_arguments(root):\n raw=(Path(root)/'deploy/acceptance/build-lock.json').read_bytes()\n if hashlib.sha256(raw).hexdigest()!=BUILD_LOCK_SHA:raise ValueError('unreviewed build lock')\n lock=json.loads(raw)\n return ['--build-arg', 'PHP_BASE_IMAGE='+lock['images']['php'], '--build-arg', 'APCU_VERSION='+lock['apcu'], '--build-arg', 'APCU_SHA256='+lock['apcuSHA256'], '--build-arg', 'DEBIAN_SNAPSHOT='+lock['debianSnapshot']]\ndef build_runtime(root,iidfile,configdir):\n args=build_arguments(root)\n subprocess.run(['/usr/bin/docker','--config',str(configdir),'--host','unix:///var/run/docker.sock','build','--iidfile',str(iidfile)]+args+['--file',str(Path(root)/'Dockerfile'),str(root)],env={'PATH':os.defpath},check=True,stdout=subprocess.DEVNULL,timeout=1200)\n value=Path(iidfile).read_text().strip()\n if not re.fullmatch('sha256:[a-f0-9]{64}',value):raise ValueError('exact built image ID required')\n return value\n\ndef bind(output,php_image_id):\n if type(php_image_id)is not str or not re.fullmatch('sha256:[a-f0-9]{64}',php_image_id):raise ValueError('exact built image ID required')\n",
           "parent": "def bind(output):\n"
         },
         {
@@ -3082,6 +3102,112 @@
           "offset": 24327,
           "current": "- `WIKI.POLICY.SOURCE`: [src/applications/phriction/storage/PhrictionDocument.php](https://github.com/soulteary/phorge/blob/50c6205cc162aca6724b8ff45220a5a858dc5b39/src/applications/phriction/storage/PhrictionDocument.php), `PhrictionDocument`; partial/static reference only.\n",
           "parent": "- `WIKI.POLICY.SOURCE`: [src/applications/phriction/storage/PhrictionDocument.php](../../src/applications/phriction/storage/PhrictionDocument.php), `PhrictionDocument`; partial/static reference only.\n"
+        }
+      ]
+    },
+    "support/governance/organization/http-owned-process/go.mod": {
+      "current_bytes": 89,
+      "current_sha256": "0863fa3c6d38295417c2a8d60f14cc0f385fe6704d22178e1632b0b646093f27",
+      "target_bytes": 89,
+      "target_sha256": "9cf9fe1d1d44e9b94f8b8316ecb0341ddbb6c049ec0e9af9cb4414894a85480f",
+      "edits": [
+        {
+          "offset": 53,
+          "current": "5",
+          "parent": "3"
+        }
+      ]
+    },
+    "support/governance/recovery/owned-process/go.mod": {
+      "current_bytes": 84,
+      "current_sha256": "c3ea705846d0db6c39ac6285de51329a0e72dc03f1934e981e078756bf94f101",
+      "target_bytes": 84,
+      "target_sha256": "97c496787332bc564a4ff93c21e7fea6b835aa56f21d598341ab031346c52856",
+      "edits": [
+        {
+          "offset": 48,
+          "current": "5",
+          "parent": "3"
+        }
+      ]
+    },
+    "tests/governance/native_rr_ci/provenance.py": {
+      "current_bytes": 3766,
+      "current_sha256": "a5b4222b61f56c782d2af64d3d4e58544e6a23f630b1d56ae397eb2d9489172b",
+      "target_bytes": 3766,
+      "target_sha256": "5769afd0db594d7e13251c2722902e5a99038c1d58eeb1f9eb7be5b480afe3c3",
+      "edits": [
+        {
+          "offset": 1532,
+          "current": "5",
+          "parent": "3"
+        },
+        {
+          "offset": 2640,
+          "current": "5",
+          "parent": "3"
+        }
+      ]
+    },
+    "tests/governance/private_mail_ci/observer/go.mod": {
+      "current_bytes": 48,
+      "current_sha256": "cdbf87340fae9864db7fe0c6d41ee4a3e0a965195bf5d9e2b315e0adfd627fd3",
+      "target_bytes": 48,
+      "target_sha256": "21ba6d253a0d4e6cc669f2c7e6eb27c623c7d7b0c450685677ca5f86ff2f3fd0",
+      "edits": [
+        {
+          "offset": 46,
+          "current": "5",
+          "parent": "3"
+        }
+      ]
+    },
+    "tests/permissions/go_xlsx.py": {
+      "current_bytes": 3722,
+      "current_sha256": "7923a7383107151b964738d161bd4d674a9ee406bfbc1e55949d204685555580",
+      "target_bytes": 3722,
+      "target_sha256": "89be15c8935c8d092a8c1c658217afe35102472d9990f01576f4ced1bb9f0378",
+      "edits": [
+        {
+          "offset": 1367,
+          "current": "5",
+          "parent": "3"
+        },
+        {
+          "offset": 3145,
+          "current": "5",
+          "parent": "3"
+        },
+        {
+          "offset": 3393,
+          "current": "5",
+          "parent": "3"
+        }
+      ]
+    },
+    "tests/permissions/test_go_xlsx.py": {
+      "current_bytes": 1201,
+      "current_sha256": "8ac1d1e2e1048eb7166a8d3d48a5aa8e238a4d522e41cb0ebb44eb3b8ad5a1df",
+      "target_bytes": 1201,
+      "target_sha256": "7ee18cd59738228b2829ce0561923d917113c1e184e8327d32eab9d063669595",
+      "edits": [
+        {
+          "offset": 168,
+          "current": "5",
+          "parent": "3"
+        }
+      ]
+    },
+    "tests/permissions/xlsx-go/go.mod": {
+      "current_bytes": 54,
+      "current_sha256": "8a00fb10c47777f28696d65f1f045192e08bcfc5bc170a67d2f4b546c7d851c1",
+      "target_bytes": 54,
+      "target_sha256": "2cfcdb9fff72c656a9616d6e19d1d3e40adf5e4c62e4f1c4547bee26d643c0fd",
+      "edits": [
+        {
+          "offset": 52,
+          "current": "5",
+          "parent": "3"
         }
       ]
     }
