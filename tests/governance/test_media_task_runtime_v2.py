@@ -1,4 +1,5 @@
 """Media source controls and native response units; no SQL, TLS or browser proof."""
+import ast
 import hashlib,hmac,importlib.util,json,os,subprocess,tempfile,unittest
 from pathlib import Path
 ROOT=Path(os.environ.get('MEDIA_TASK_TEST_ROOT',Path(__file__).resolve().parents[2]))
@@ -10,6 +11,71 @@ runtime=load('runtime',CANDIDATE/'scripts/governance/media_task_runtime_v2.py')
 import sys
 sys.path.insert(0,str(ROOT/'scripts/governance'))
 archive=load('archive',CANDIDATE/'scripts/governance/media_task_archive_v2.py')
+
+
+# This published revision contains the historical recipe pinned by both
+# security checkpoints. The later Go toolchain release updates its current side.
+RELEASE_HISTORY_PREDECESSOR = '136377028f37e7ff0e4e3619dc9414011f4db269'
+GO_TOOLCHAIN_HISTORY_UPDATES = {
+    '.github/workflows/native-rr-owner-build.yml',
+    'support/governance/media-session-ci/prepare.py',
+    'tests/governance/native_rr_ci/build_owner.py',
+    'tests/governance/test_native_rr_ci_provenance.py',
+}
+GO_TOOLCHAIN_HISTORY_ADDITIONS = {
+    'support/governance/organization/http-owned-process/go.mod',
+    'support/governance/recovery/owned-process/go.mod',
+    'tests/governance/native_rr_ci/provenance.py',
+    'tests/governance/private_mail_ci/observer/go.mod',
+    'tests/permissions/go_xlsx.py',
+    'tests/permissions/test_go_xlsx.py',
+    'tests/permissions/xlsx-go/go.mod',
+}
+
+
+def published_bytes(revision, relative):
+    return subprocess.check_output([
+        'git', '--no-replace-objects', '-C', str(CANDIDATE),
+        'show', f'{revision}:{relative}',
+    ])
+
+
+def assert_prior_context_pins(test, context, checkpoint, names):
+    tree = ast.parse(published_bytes(checkpoint, 'scripts/governance/task_source_operation_context.py'))
+    pins = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if isinstance(target, ast.Name) and target.id in names:
+                pins[target.id] = ast.literal_eval(node.value)
+    test.assertEqual(set(pins), names)
+    for name, value in pins.items():
+        if name not in ('RELEASE_HISTORY_BYTES', 'RELEASE_HISTORY_SHA'):
+            test.assertEqual(getattr(context, name), value, name)
+
+    previous_bytes = published_bytes(RELEASE_HISTORY_PREDECESSOR, pins['RELEASE_HISTORY'])
+    test.assertEqual(len(previous_bytes), pins['RELEASE_HISTORY_BYTES'])
+    test.assertEqual(hashlib.sha256(previous_bytes).hexdigest(), pins['RELEASE_HISTORY_SHA'])
+    previous = json.loads(previous_bytes)
+    current = context.load_release_history((CANDIDATE/context.RELEASE_HISTORY).read_bytes())
+    test.assertEqual(current['schema'], previous['schema'])
+    test.assertEqual(current['base_checkpoint'], previous['base_checkpoint'])
+    old_files = previous['files']
+    new_files = current['files']
+    test.assertEqual(set(new_files), set(old_files) | GO_TOOLCHAIN_HISTORY_ADDITIONS)
+    test.assertEqual({name for name, row in old_files.items() if new_files[name] != row},
+                     GO_TOOLCHAIN_HISTORY_UPDATES)
+
+    for name in GO_TOOLCHAIN_HISTORY_UPDATES | GO_TOOLCHAIN_HISTORY_ADDITIONS:
+        with test.subTest(path=name):
+            current_bytes = (CANDIDATE/name).read_bytes()
+            predecessor = context.release_history_inverse(name, current_bytes, current)
+            if name in GO_TOOLCHAIN_HISTORY_UPDATES:
+                test.assertEqual(len(predecessor), old_files[name]['target_bytes'])
+                test.assertEqual(hashlib.sha256(predecessor).hexdigest(), old_files[name]['target_sha256'])
+            else:
+                test.assertEqual(predecessor, published_bytes(RELEASE_HISTORY_PREDECESSOR, name))
+            test.assertEqual(context.release_history_roundtrip(name, predecessor, current), current_bytes)
 class MediaTaskRuntimeData(unittest.TestCase):
  def setUp(self):
   self.raw=(ROOT/runtime.PRODUCER).read_bytes();self.key=b'k'*32
@@ -358,16 +424,9 @@ class ProxyIdentitySecurityInverseData(unittest.TestCase):
    prior=delta.reduce_selected(path,raw)
    self.assertEqual(len(prior),parent[path]['bytes']);self.assertEqual(hashlib.sha256(prior).hexdigest(),parent[path]['sha256'])
  def test_prior_history_hashes_unchanged_and_new_inverse_precedes_old_reducers(self):
-  import ast
   m=self.context
-  old=subprocess.check_output(['git','--no-replace-objects','-C',str(CANDIDATE),'show',
-   '0a48f072bbfca5de398f491fb3a1dec63554dd24:scripts/governance/task_source_operation_context.py'])
   names={'BASELINE','BASELINE_SHA','INVERSE','INVERSE_SHA','CI_INVERSE','CI_INVERSE_SHA','RELEASE_HISTORY','RELEASE_HISTORY_BYTES','RELEASE_HISTORY_SHA','WIKI_RETIREMENT_MANIFEST','WIKI_RETIREMENT_SHA'}
-  seen=set()
-  for node in ast.parse(old).body:
-   if isinstance(node,ast.Assign)and len(node.targets)==1 and isinstance(node.targets[0],ast.Name)and node.targets[0].id in names:
-    name=node.targets[0].id;self.assertEqual(getattr(m,name),ast.literal_eval(node.value));seen.add(name)
-  self.assertEqual(seen,names)
+  assert_prior_context_pins(self,m,'0a48f072bbfca5de398f491fb3a1dec63554dd24',names)
   text=(CANDIDATE/'scripts/governance/task_source_operation_context.py').read_text()
   init=text[text.index('class TaskContext:'):]
   self.assertLess(init.index('proxy_predecessor=proxy_identity_security_cohort('),init.index("self.reduce=namespace['reduce_selected']"))
@@ -421,17 +480,11 @@ class HeaderEmissionSecurityInverseData(unittest.TestCase):
    with patch.object(m,'HEADER_EMISSION_SECURITY_BYTES',len(raw)),patch.object(m,'HEADER_EMISSION_SECURITY_SHA',hashlib.sha256(raw).hexdigest()):
     with self.assertRaises(ValueError):m.validate_header_emission_security_history(altered)
  def test_sink_is_mandatory_before_old_reducers_and_prior_pins_unchanged(self):
-  import ast
-  m=self.context;old=subprocess.check_output(['git','--no-replace-objects','-C',str(CANDIDATE),'show',
-   '06aa03501894381577f3c60d042e35acff2868dc:scripts/governance/task_source_operation_context.py'])
+  m=self.context
   names={'BASELINE','BASELINE_SHA','INVERSE','INVERSE_SHA','CI_INVERSE','CI_INVERSE_SHA',
    'RELEASE_HISTORY','RELEASE_HISTORY_BYTES','RELEASE_HISTORY_SHA','PROXY_IDENTITY_SECURITY_RECIPE',
    'PROXY_IDENTITY_SECURITY_BYTES','PROXY_IDENTITY_SECURITY_SHA','WIKI_RETIREMENT_MANIFEST','WIKI_RETIREMENT_SHA'}
-  seen=set()
-  for node in ast.parse(old).body:
-   if isinstance(node,ast.Assign)and len(node.targets)==1 and isinstance(node.targets[0],ast.Name)and node.targets[0].id in names:
-    name=node.targets[0].id;self.assertEqual(getattr(m,name),ast.literal_eval(node.value));seen.add(name)
-  self.assertEqual(seen,names)
+  assert_prior_context_pins(self,m,'06aa03501894381577f3c60d042e35acff2868dc',names)
   text=(CANDIDATE/'scripts/governance/task_source_operation_context.py').read_text();init=text[text.index('class TaskContext:'):]
   self.assertEqual(init.count('header_predecessor=header_emission_security_inverse('),1)
   self.assertLess(init.index('header_predecessor=header_emission_security_inverse('),init.index("self.reduce=namespace['reduce_selected']"))
