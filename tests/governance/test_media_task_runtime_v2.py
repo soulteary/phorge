@@ -17,12 +17,18 @@ archive=load('archive',CANDIDATE/'scripts/governance/media_task_archive_v2.py')
 # security checkpoints. The later Go toolchain release updates its current side.
 RELEASE_HISTORY_PREDECESSOR = '136377028f37e7ff0e4e3619dc9414011f4db269'
 GO_TOOLCHAIN_HISTORY_UPDATES = {
+    '.github/workflows/container-image.yml',
+    '.github/workflows/gorge-runtime-contracts.yml',
+    '.github/workflows/php-core-security.yml',
+    '.github/workflows/rebuild-phutil-map.yml',
     '.github/workflows/native-rr-owner-build.yml',
     'support/governance/media-session-ci/prepare.py',
     'tests/governance/native_rr_ci/build_owner.py',
     'tests/governance/test_native_rr_ci_provenance.py',
 }
 GO_TOOLCHAIN_HISTORY_ADDITIONS = {
+    'support/governance/organization/http-owned-process/go.sum',
+    'support/governance/recovery/owned-process/go.sum',
     'support/governance/organization/http-owned-process/go.mod',
     'support/governance/recovery/owned-process/go.mod',
     'tests/governance/native_rr_ci/provenance.py',

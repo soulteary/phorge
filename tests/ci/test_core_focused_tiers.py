@@ -65,6 +65,21 @@ class FocusedInventory(unittest.TestCase):
             if step.get('uses','').startswith('actions/setup-go@')]
      self.assertEqual([step['with']['go-version'] for step in setup],[expected_go[name]])
      setup[0]['with']['go-version']='1.27.5'
+    if name=='native-rr-owner-build.yml':
+     # Bind each action transition and the exact x/sys module download.
+     pins={
+      'actions/checkout@v6':'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      'actions/setup-go@v6':'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5',
+      'shivammathur/setup-php@v2':'shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a',
+      'actions/upload-artifact@v4':'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+     }
+     steps=original['jobs']['owner-build']['steps']
+     self.assertEqual([s['uses']for s in steps if 'uses'in s],list(pins))
+     for step in steps:
+      if 'uses'in step:step['uses']=pins[step['uses']]
+     download,=[s for s in steps if 'mod download golang.org/x/sys@'in s.get('run','')]
+     self.assertEqual(download['run'].count('golang.org/x/sys@v0.49.0'),1)
+     download['run']=download['run'].replace('golang.org/x/sys@v0.49.0','golang.org/x/sys@v0.51.0')
     self.assertEqual(current['jobs'],security_version(original['jobs']))
     for key in set(original)-{'on','jobs'}:self.assertEqual(current[key],original[key])
  def test_media_build_continuation_refuses_unknown_step_fields_and_commands(self):

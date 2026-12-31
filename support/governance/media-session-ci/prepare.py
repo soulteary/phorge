@@ -3,7 +3,7 @@ import argparse,hashlib,json,os,re,subprocess
 from pathlib import Path
 LEGACY_PHP_DATA='ghcr.io/soulteary/phorge@sha256:6e5b5b230fa07c0d4b1b0c6a948791ed77eb1583c54a13d7c8b2f7927adc7dda'
 MYSQL='mysql@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7'
-BUILD_LOCK_SHA='326365d5549659bb285dde95059e3daf7bc33f26ce7191efa9c8428e1255fcdc'
+BUILD_LOCK_SHA='89ca2dc0085da23578e6637ad5013a7bacb6d56fee29e6595976ae5dd11fa0d8'
 def build_arguments(root):
  raw=(Path(root)/'deploy/acceptance/build-lock.json').read_bytes()
  if hashlib.sha256(raw).hexdigest()!=BUILD_LOCK_SHA:raise ValueError('unreviewed build lock')

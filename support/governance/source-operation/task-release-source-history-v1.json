@@ -3,93 +3,198 @@
   "base_checkpoint": "e3c4632f5ca63b79fb8ec08875a651080cba3d7c",
   "files": {
     ".github/workflows/container-image.yml": {
-      "current_bytes": 9212,
-      "current_sha256": "a695d3036f9d355cbf60aae1cfbe80af8796c9dfe278421fd0fe0b4e0a11f04c",
-      "target_bytes": 7025,
-      "target_sha256": "aa476d68759dd7bbf38193f585b1480b168a8218dc7d1927d1ea575a5ca1b5a2",
+      "current_bytes": 9733,
+      "current_sha256": "259436858086b6ce97236293c58f9232547e155eb44ed945a755126c49473904",
       "edits": [
         {
-          "offset": 397,
-          "current": "  release-identity:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          ref: ${{ github.sha }}\n          fetch-depth: 0\n          persist-credentials: false\n      - name: Require publication workflow and source from the exact release tag\n        env:\n          WORKFLOW_REF: ${{ github.workflow_ref }}\n          WORKFLOW_SHA: ${{ github.workflow_sha }}\n        run: |\n          python3 deploy/release/ci_policy.py --repository \"$GITHUB_REPOSITORY\" \\\n            --tag \"$RELEASE_TAG\" --sha \"$GITHUB_SHA\" --ref \"$GITHUB_REF\" \\\n            --workflow-ref \"$WORKFLOW_REF\" --workflow-sha \"$WORKFLOW_SHA\" \\\n            --output \"$RUNNER_TEMP/phorge-release-ci-identity.json\"\n      - name: Set up PHP for release predicate tests\n        uses: shivammathur/setup-php@v2\n        with:\n          php-version: '8.5.13'\n          extensions: opcache\n          coverage: none\n      - name: Verify release rejection paths\n        run: python3 -m unittest discover -s tests/release -p 'test_*.py' -v\n  full-regressions:\n    needs: release-identity\n    uses: ./.github/workflows/release-full.yml\n    with:\n      expected_head: ${{ github.sha }}\n",
-          "parent": ""
+          "current": "  release-identity:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          ref: ${{ github.sha }}\n          fetch-depth: 0\n          persist-credentials: false\n      - name: Require publication workflow and source from the exact release tag\n        env:\n          WORKFLOW_REF: ${{ github.workflow_ref }}\n          WORKFLOW_SHA: ${{ github.workflow_sha }}\n        run: |\n          python3 deploy/release/ci_policy.py --repository \"$GITHUB_REPOSITORY\" \\\n            --tag \"$RELEASE_TAG\" --sha \"$GITHUB_SHA\" --ref \"$GITHUB_REF\" \\\n            --workflow-ref \"$WORKFLOW_REF\" --workflow-sha \"$WORKFLOW_SHA\" \\\n            --output \"$RUNNER_TEMP/phorge-release-ci-identity.json\"\n      - name: Set up PHP for release predicate tests\n        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          extensions: opcache\n          coverage: none\n      - name: Verify release rejection paths\n        run: python3 -m unittest discover -s tests/release -p 'test_*.py' -v\n  full-regressions:\n    needs: release-identity\n    uses: ./.github/workflows/release-full.yml\n    with:\n      expected_head: ${{ github.sha }}\n",
+          "parent": "",
+          "offset": 397
         },
         {
-          "offset": 1604,
           "current": "    needs: [release-identity, full-regressions]\n",
-          "parent": ""
+          "parent": "",
+          "offset": 1698
         },
         {
-          "offset": 1870,
-          "current": "          ref: ${{ github.sha }}\n          fetch-depth: 0\n          persist-credentials: false\n      - name: Require successful full qualification of this exact release source\n        env:\n          WORKFLOW_REF: ${{ github.workflow_ref }}\n          WORKFLOW_SHA: ${{ github.workflow_sha }}\n          FULL_HEAD: ${{ needs.full-regressions.outputs.qualified_head }}\n          FULL_RESULT: ${{ needs.full-regressions.result }}\n        run: |\n          python3 deploy/release/ci_policy.py --repository \"$GITHUB_REPOSITORY\" \\\n            --tag \"$RELEASE_TAG\" --sha \"$GITHUB_SHA\" --ref \"$GITHUB_REF\" \\\n            --workflow-ref \"$WORKFLOW_REF\" --workflow-sha \"$WORKFLOW_SHA\" \\\n            --full-head \"$FULL_HEAD\" --full-result \"$FULL_RESULT\" \\\n            --output \"$RUNNER_TEMP/phorge-release-ci.json\"\n      - name: Set up PHP for release predicate tests\n        uses: shivammathur/setup-php@v2\n        with:\n          php-version: '8.5.13'\n          extensions: opcache\n          coverage: none\n",
-          "parent": "          ref: refs/tags/${{ inputs.release_tag }}\n"
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+          "parent": "      - uses: actions/checkout@v6\n",
+          "offset": 1916
+        },
+        {
+          "current": "          ref: ${{ github.sha }}\n          fetch-depth: 0\n          persist-credentials: false\n      - name: Require successful full qualification of this exact release source\n        env:\n          WORKFLOW_REF: ${{ github.workflow_ref }}\n          WORKFLOW_SHA: ${{ github.workflow_sha }}\n          FULL_HEAD: ${{ needs.full-regressions.outputs.qualified_head }}\n          FULL_RESULT: ${{ needs.full-regressions.result }}\n        run: |\n          python3 deploy/release/ci_policy.py --repository \"$GITHUB_REPOSITORY\" \\\n            --tag \"$RELEASE_TAG\" --sha \"$GITHUB_SHA\" --ref \"$GITHUB_REF\" \\\n            --workflow-ref \"$WORKFLOW_REF\" --workflow-sha \"$WORKFLOW_SHA\" \\\n            --full-head \"$FULL_HEAD\" --full-result \"$FULL_RESULT\" \\\n            --output \"$RUNNER_TEMP/phorge-release-ci.json\"\n      - name: Set up PHP for release predicate tests\n        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          extensions: opcache\n          coverage: none\n",
+          "parent": "          ref: refs/tags/${{ inputs.release_tag }}\n",
+          "offset": 2011
+        },
+        {
+          "current": "      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0\n",
+          "parent": "      - uses: docker/setup-qemu-action@v3\n",
+          "offset": 4131
+        },
+        {
+          "current": "      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1\n",
+          "parent": "      - uses: docker/setup-buildx-action@v3\n",
+          "offset": 4261
+        },
+        {
+          "current": "        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n",
+          "parent": "        uses: docker/build-push-action@v6\n",
+          "offset": 4472
+        },
+        {
+          "current": "        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n",
+          "parent": "        uses: docker/build-push-action@v6\n",
+          "offset": 5446
+        },
+        {
+          "current": "      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0\n",
+          "parent": "      - uses: docker/login-action@v3\n",
+          "offset": 6300
+        },
+        {
+          "current": "        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0\n",
+          "parent": "        uses: docker/build-push-action@v6\n",
+          "offset": 6644
+        },
+        {
+          "current": "        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2\n",
+          "parent": "        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4\n",
+          "offset": 8927
+        },
+        {
+          "current": "        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4\n",
+          "parent": "        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2\n",
+          "offset": 9202
+        },
+        {
+          "current": "      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n",
+          "parent": "      - uses: actions/upload-artifact@v4\n",
+          "offset": 9479
         }
-      ]
+      ],
+      "target_bytes": 7025,
+      "target_sha256": "aa476d68759dd7bbf38193f585b1480b168a8218dc7d1927d1ea575a5ca1b5a2"
     },
     ".github/workflows/gorge-runtime-contracts.yml": {
-      "current_bytes": 17699,
-      "current_sha256": "172e2221d8870aac5a7d3d3cb9fe6d8e4bbe38fb2d154990c7f733d7bdb0f3ba",
-      "target_bytes": 14318,
-      "target_sha256": "1fac4ce6d96459d41d5f86f618c987b0e9678a180afe19111888a369d623ef77",
+      "current_bytes": 18357,
+      "current_sha256": "bd51726e71177aabb2b3c9cef89463c97ae272ed3f9eb16588a9213af4b55201",
       "edits": [
         {
-          "offset": 414,
-          "current": "  media-isolation:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - family: mysql\n            image: mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7\n          - family: mariadb\n            image: mariadb@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae\n    services:\n      database:\n        image: ${{ matrix.image }}\n        env:\n          MYSQL_ROOT_PASSWORD: media-isolation-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin --protocol=tcp --host=127.0.0.1 ping --silent\" --health-interval 5s --health-timeout 3s --health-retries 30\n    steps:\n      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl\n          coverage: none\n      - name: Verify isolation row validation without database access\n        run: |\n          php -r 'require \"tests/contract/bootstrap.php\"; $test = new PhorgeGovernanceMediaExchangeServiceTestCase(); $test->testIsolationRowsKeepExactNamesAndKnownNativeValues(); $assertions = new ReflectionProperty(PhutilTestCase::class, \"assertions\"); if ($assertions->getValue($test) !== 22) { throw new RuntimeException(\"Unexpected assertion count.\"); }'\n      - name: Verify isolated media transactions and cleanup\n        env:\n          PHORGE_MEDIA_ISOLATION_TEST: '1'\n          PHORGE_MEDIA_DATABASE_FAMILY: ${{ matrix.family }}\n          PHORGE_MEDIA_MYSQL_HOST: 127.0.0.1\n          PHORGE_MEDIA_MYSQL_PASSWORD: media-isolation-test-only\n        run: php tests/contract/runtime/media-isolation.php\n  proxy-session-identity:\n    runs-on: ubuntu-latest\n    services:\n      mysql:\n        image: mysql:8.0\n        env:\n          MYSQL_ROOT_PASSWORD: proxy-session-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin ping -pproxy-session-test-only\" --health-interval 5s --health-timeout 3s --health-retries 30\n    steps:\n      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl, dom\n          coverage: none\n      - name: Prepare isolated authentication test database\n        run: |\n          php scripts/runtime/build.php all\n          mkdir -p conf/local\n          php -r '$db=new mysqli(\"127.0.0.1\",\"root\",\"proxy-session-test-only\",\"\",3306); $db->query(\"SET GLOBAL sql_mode = '\\''STRICT_ALL_TABLES'\\''\"); file_put_contents(\"conf/local/local.json\",json_encode([\"mysql.host\"=>\"127.0.0.1\",\"mysql.port\"=>\"3306\",\"mysql.user\"=>\"root\",\"mysql.pass\"=>\"proxy-session-test-only\"]));'\n      - name: Verify proxy identity and explicit account linking\n        run: |\n          php bin/unit --no-coverage \\\n            src/applications/auth/__tests__/PhabricatorTraefikSessionIdentityTestCase.php \\\n            src/applications/auth/__tests__/PhabricatorTraefikAuthProviderTestCase.php\n      - name: Verify native Almanac inventory boundaries\n        run: php bin/unit --no-coverage src/applications/almanac/__tests__/AlmanacInventoryBoundaryTestCase.php\n",
-          "parent": ""
+          "current": "  media-isolation:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - family: mysql\n            image: mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7\n          - family: mariadb\n            image: mariadb@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae\n    services:\n      database:\n        image: ${{ matrix.image }}\n        env:\n          MYSQL_ROOT_PASSWORD: media-isolation-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin --protocol=tcp --host=127.0.0.1 ping --silent\" --health-interval 5s --health-timeout 3s --health-retries 30\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl\n          coverage: none\n      - name: Verify isolation row validation without database access\n        run: |\n          php -r 'require \"tests/contract/bootstrap.php\"; $test = new PhorgeGovernanceMediaExchangeServiceTestCase(); $test->testIsolationRowsKeepExactNamesAndKnownNativeValues(); $assertions = new ReflectionProperty(PhutilTestCase::class, \"assertions\"); if ($assertions->getValue($test) !== 22) { throw new RuntimeException(\"Unexpected assertion count.\"); }'\n      - name: Verify isolated media transactions and cleanup\n        env:\n          PHORGE_MEDIA_ISOLATION_TEST: '1'\n          PHORGE_MEDIA_DATABASE_FAMILY: ${{ matrix.family }}\n          PHORGE_MEDIA_MYSQL_HOST: 127.0.0.1\n          PHORGE_MEDIA_MYSQL_PASSWORD: media-isolation-test-only\n        run: php tests/contract/runtime/media-isolation.php\n  proxy-session-identity:\n    runs-on: ubuntu-latest\n    services:\n      mysql:\n        image: mysql:8.0\n        env:\n          MYSQL_ROOT_PASSWORD: proxy-session-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin ping -pproxy-session-test-only\" --health-interval 5s --health-timeout 3s --health-retries 30\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl, dom\n          coverage: none\n      - name: Prepare isolated authentication test database\n        run: |\n          php scripts/runtime/build.php all\n          mkdir -p conf/local\n          php -r '$db=new mysqli(\"127.0.0.1\",\"root\",\"proxy-session-test-only\",\"\",3306); $db->query(\"SET GLOBAL sql_mode = '\\''STRICT_ALL_TABLES'\\''\"); file_put_contents(\"conf/local/local.json\",json_encode([\"mysql.host\"=>\"127.0.0.1\",\"mysql.port\"=>\"3306\",\"mysql.user\"=>\"root\",\"mysql.pass\"=>\"proxy-session-test-only\"]));'\n      - name: Verify proxy identity and explicit account linking\n        run: |\n          php bin/unit --no-coverage \\\n            src/applications/auth/__tests__/PhabricatorTraefikSessionIdentityTestCase.php \\\n            src/applications/auth/__tests__/PhabricatorTraefikAuthProviderTestCase.php\n      - name: Verify native Almanac inventory boundaries\n        run: php bin/unit --no-coverage src/applications/almanac/__tests__/AlmanacInventoryBoundaryTestCase.php\n",
+          "parent": "",
+          "offset": 414
         },
         {
-          "offset": 3898,
           "current": "        php: ['8.5.13']\n",
-          "parent": "        php: ['8.5.12']\n"
+          "parent": "        php: ['8.5.12']\n",
+          "offset": 4086
         },
         {
-          "offset": 6242,
-          "current": "          php-version: '8.5.13'\n",
-          "parent": "          php-version: '8.5.12'\n"
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
+          "parent": "      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n",
+          "offset": 4121
         },
         {
-          "offset": 15035,
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
+          "parent": "      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n",
+          "offset": 6436
+        },
+        {
           "current": "          php-version: '8.5.13'\n",
-          "parent": "          php-version: '8.5.12'\n"
+          "parent": "          php-version: '8.5.12'\n",
+          "offset": 6618
+        },
+        {
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+          "parent": "      - uses: actions/checkout@v6\n",
+          "offset": 8521
+        },
+        {
+          "current": "      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0\n",
+          "parent": "      - uses: actions/setup-go@v6\n",
+          "offset": 8727
+        },
+        {
+          "current": "      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n",
+          "parent": "      - uses: actions/upload-artifact@v4\n",
+          "offset": 12045
+        },
+        {
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
+          "parent": "      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n",
+          "offset": 15464
+        },
+        {
+          "current": "          php-version: '8.5.13'\n",
+          "parent": "          php-version: '8.5.12'\n",
+          "offset": 15646
+        },
+        {
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+          "parent": "      - uses: actions/checkout@v6\n",
+          "offset": 16631
         }
-      ]
+      ],
+      "target_bytes": 14318,
+      "target_sha256": "1fac4ce6d96459d41d5f86f618c987b0e9678a180afe19111888a369d623ef77"
     },
     ".github/workflows/native-rr-owner-build.yml": {
-      "current_bytes": 2978,
-      "current_sha256": "9667067750a4f0c87632ad4feebae7cf05d46d361b8917fce0bcc76c29ac8461",
-      "target_bytes": 3380,
-      "target_sha256": "025e5f5d8d9eb73952539c7bf8efb7c66b62c06de5c19aab9b3d9df69d04a432",
+      "current_bytes": 3166,
+      "current_sha256": "22440a800b122a12b11cc9a281a332f5d48e35474076cc36f9320adff0619847",
       "edits": [
         {
-          "offset": 41,
           "current": "  workflow_call:\n    inputs:\n      expected_head:\n        required: true\n        type: string\n",
-          "parent": "  pull_request:\n    paths:\n      - 'support/governance/recovery/owned-process/**' # Trigger on any new module entry so inventory refusal is exercised.\n      - 'support/governance/recovery/owned-process/go.mod'\n      - 'support/governance/recovery/owned-process/go.sum'\n      - 'support/governance/recovery/owned-process/main_linux.go'\n      - 'support/governance/recovery/owned-process/request.go'\n      - 'support/governance/recovery/owned-process/request_test.go'\n      - 'tests/governance/native_rr_ci/build_owner.py'\n      - 'tests/governance/native_rr_ci/provenance.py'\n      - 'tests/governance/test_native_rr_ci_provenance.py'\n      - 'tests/governance/test_native_rr_ci_anchor.py'\n      - 'tests/governance/native_rr_ci/anchor.py'\n      - 'tests/governance/native_rr_ci/execution.py'\n      - 'tests/governance/test_native_rr_ci_execution.py'\n      - 'tests/governance/native_rr_ci/runner.py'\n      - 'support/governance/recovery/native-writer-rr-ci-profile.php'\n      - 'support/governance/recovery/native-writer-rr-parent.php'\n      - '.github/workflows/native-rr-owner-build.yml'\n"
+          "parent": "  pull_request:\n    paths:\n      - 'support/governance/recovery/owned-process/**' # Trigger on any new module entry so inventory refusal is exercised.\n      - 'support/governance/recovery/owned-process/go.mod'\n      - 'support/governance/recovery/owned-process/go.sum'\n      - 'support/governance/recovery/owned-process/main_linux.go'\n      - 'support/governance/recovery/owned-process/request.go'\n      - 'support/governance/recovery/owned-process/request_test.go'\n      - 'tests/governance/native_rr_ci/build_owner.py'\n      - 'tests/governance/native_rr_ci/provenance.py'\n      - 'tests/governance/test_native_rr_ci_provenance.py'\n      - 'tests/governance/test_native_rr_ci_anchor.py'\n      - 'tests/governance/native_rr_ci/anchor.py'\n      - 'tests/governance/native_rr_ci/execution.py'\n      - 'tests/governance/test_native_rr_ci_execution.py'\n      - 'tests/governance/native_rr_ci/runner.py'\n      - 'support/governance/recovery/native-writer-rr-ci-profile.php'\n      - 'support/governance/recovery/native-writer-rr-parent.php'\n      - '.github/workflows/native-rr-owner-build.yml'\n",
+          "offset": 41
         },
         {
-          "offset": 156,
           "current": "    inputs:\n      expected_head:\n        description: Exact signed source commit for this manual full qualification\n        required: true\n        type: string\n\n",
-          "parent": ""
+          "parent": "",
+          "offset": 156
         },
         {
-          "offset": 801,
           "current": "      NATIVE_RR_EXPECTED_HEAD: ${{ inputs.expected_head }}\n      NATIVE_RR_WORKFLOW_SHA: ${{ github.workflow_sha }}\n      NATIVE_RR_RELEASE_TAG: ${{ github.event.inputs.release_tag }}\n",
-          "parent": ""
+          "parent": "",
+          "offset": 801
         },
         {
-          "offset": 1106,
-          "current": "      - name: Require exact full-tier caller checkpoint\n        env:\n          FOCUSED_EXPECTED_HEAD: ${{ inputs.expected_head }}\n        run: |\n          python3 -B scripts/ci/focused_workflows.py bind-head --expected-head \"$FOCUSED_EXPECTED_HEAD\"\n",
-          "parent": ""
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+          "parent": "      - uses: actions/checkout@v6\n",
+          "offset": 996
         },
         {
-          "offset": 1431,
-          "current": "5",
-          "parent": "3"
+          "current": "      - name: Require exact full-tier caller checkpoint\n        env:\n          FOCUSED_EXPECTED_HEAD: ${{ inputs.expected_head }}\n        run: |\n          python3 -B scripts/ci/focused_workflows.py bind-head --expected-head \"$FOCUSED_EXPECTED_HEAD\"\n      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0\n",
+          "parent": "      - uses: actions/setup-go@v6\n",
+          "offset": 1153
         },
         {
-          "offset": 2227,
+          "current": "          go-version: '1.27.5'\n",
+          "parent": "          go-version: '1.27.3'\n",
+          "offset": 1497
+        },
+        {
+          "current": "          go -C support/governance/recovery/owned-process mod download golang.org/x/sys@v0.51.0\n",
+          "parent": "          go -C support/governance/recovery/owned-process mod download golang.org/x/sys@v0.49.0\n",
+          "offset": 2026
+        },
+        {
+          "current": "      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
+          "parent": "      - uses: shivammathur/setup-php@v2\n",
+          "offset": 2267
+        },
+        {
           "current": "          php-version: '8.5.13'\n",
-          "parent": "          php-version: '8.5.12'\n"
+          "parent": "          php-version: '8.5.12'\n",
+          "offset": 2368
+        },
+        {
+          "current": "      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n",
+          "parent": "      - uses: actions/upload-artifact@v4\n",
+          "offset": 2903
         }
-      ]
+      ],
+      "target_bytes": 3380,
+      "target_sha256": "025e5f5d8d9eb73952539c7bf8efb7c66b62c06de5c19aab9b3d9df69d04a432"
     },
     ".gitignore": {
       "current_bytes": 2242,
@@ -112,7 +217,7 @@
       "edits": [
         {
           "offset": 1430,
-          "current": "## \u5f00\u53d1\u4e0e\u4ea4\u4ed8\u9a8c\u6536\u8303\u56f4\n\n- [CI \u5206\u5c42\u4e0e\u53d1\u5e03\u95e8\u7981](ci/README.md)\uff1a\u6838\u5fc3\u5f00\u53d1\u68c0\u67e5\u3001\u53d1\u5e03\u5b8c\u6574\u56de\u5f52\u548c\u5fc5\u9700\u68c0\u67e5\u6c47\u603b\u3002\n- [\u539f\u751f\u6838\u5fc3\u8bd5\u7528\u8303\u56f4](upstream/native-trial-acceptance-scope.md)\uff1a\u5173\u95ed\u529f\u80fd\u3001Owlmail \u5206\u5de5\u3001\u6062\u590d\u4e0e\u7248\u672c\u56de\u9000\u3001\u5355\u4e00 Linux \u5a92\u4f53\u9a8c\u6536\u73af\u5883\u53ca\u5f53\u524d\u72b6\u6001\u8bb0\u5f55\u3002\n\n",
+          "current": "## 开发与交付验收范围\n\n- [CI 分层与发布门禁](ci/README.md)：核心开发检查、发布完整回归和必需检查汇总。\n- [原生核心试用范围](upstream/native-trial-acceptance-scope.md)：关闭功能、Owlmail 分工、恢复与版本回退、单一 Linux 媒体验收环境及当前状态记录。\n\n",
           "parent": ""
         }
       ]
@@ -1804,7 +1909,7 @@
         {
           "offset": 5663,
           "current": "Wiki observation methods have been retired with the native Wiki application.\n",
-          "parent": "`observeWikiBatchExpansion()` invokes the exact native Wiki batch prelude on\nan existing document with explicitly attached native `PhrictionContent`. Its\nstored content identity and document binding must match. The native uint32\nversion accepts a positive integer or canonical decimal string in 1\u20134294967295;\nleading zeroes, signs, floats, booleans and overflow are refused. The public\nversion summary is normalized to an integer without mutating the input. The prelude records old content in the throwaway editor before the\nnative per-item expansion. Tests cover combined move-policy and empty-content\ndelete ordering. Returned context includes only version and identity digest;\nattached body text is not exported or modified. Attachment consistency is not\nproof that the provided objects are fresh database rows.\n"
+          "parent": "`observeWikiBatchExpansion()` invokes the exact native Wiki batch prelude on\nan existing document with explicitly attached native `PhrictionContent`. Its\nstored content identity and document binding must match. The native uint32\nversion accepts a positive integer or canonical decimal string in 1–4294967295;\nleading zeroes, signs, floats, booleans and overflow are refused. The public\nversion summary is normalized to an integer without mutating the input. The prelude records old content in the throwaway editor before the\nnative per-item expansion. Tests cover combined move-policy and empty-content\ndelete ordering. Returned context includes only version and identity digest;\nattached body text is not exported or modified. Attachment consistency is not\nproof that the provided objects are fresh database rows.\n"
         },
         {
           "offset": 5741,
@@ -1870,7 +1975,7 @@
       "edits": [
         {
           "offset": 986359,
-          "current": "      'Use Almanac services to catalogue services and bind them to device interfaces.' => '\u4f7f\u7528 Almanac \u670d\u52a1\u767b\u8bb0\u670d\u52a1\uff0c\u5e76\u5c06\u5176\u7ed1\u5b9a\u5230\u8bbe\u5907\u63a5\u53e3\u3002',\n      'Use Almanac devices to catalogue physical and virtual hosts and their network interfaces.' => '\u4f7f\u7528 Almanac \u8bbe\u5907\u767b\u8bb0\u7269\u7406\u4e3b\u673a\u3001\u865a\u62df\u4e3b\u673a\u53ca\u5176\u7f51\u7edc\u63a5\u53e3\u3002',\n",
+          "current": "      'Use Almanac services to catalogue services and bind them to device interfaces.' => '使用 Almanac 服务登记服务，并将其绑定到设备接口。',\n      'Use Almanac devices to catalogue physical and virtual hosts and their network interfaces.' => '使用 Almanac 设备登记物理主机、虚拟主机及其网络接口。',\n",
           "parent": ""
         }
       ]
@@ -1912,35 +2017,55 @@
       ]
     },
     ".github/workflows/php-core-security.yml": {
-      "current_bytes": 3027,
-      "current_sha256": "068c4b1affba81909da33a1da8d93802b20fb312351247fc747bc12e25d9a7e3",
-      "target_bytes": 2860,
-      "target_sha256": "c712fc74eea5f742509e50266af8047b604892c4a2523169487afaae5165bcbd",
+      "current_bytes": 3074,
+      "current_sha256": "bcf4d665cd4eadaceed3991ca1a5d49b7c02ecd9072a06aae91dbe51b8c2d937",
       "edits": [
         {
-          "offset": 1039,
-          "current": "          if [[ ! \"$image\" =~ ^php:8\\.5\\.13-apache$ ]]; then\n            echo \"::error::Expected the PHP 8.5.13 Apache production baseline, found: $image\"\n",
-          "parent": "          if [[ ! \"$image\" =~ ^php:8\\.5\\.12-apache$ ]]; then\n            echo \"::error::Expected the PHP 8.5.12 Apache production baseline, found: $image\"\n"
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+          "parent": "      - uses: actions/checkout@v6\n",
+          "offset": 798
         },
         {
-          "offset": 1710,
+          "current": "          if [[ ! \"$image\" =~ ^php:8\\.5\\.13-apache$ ]]; then\n            echo \"::error::Expected the PHP 8.5.13 Apache production baseline, found: $image\"\n",
+          "parent": "          if [[ ! \"$image\" =~ ^php:8\\.5\\.12-apache$ ]]; then\n            echo \"::error::Expected the PHP 8.5.12 Apache production baseline, found: $image\"\n",
+          "offset": 1086
+        },
+        {
           "current": "              -v \"$PWD/deploy/acceptance/php_security.php:/opt/acceptance/deploy/acceptance/php_security.php:ro\" \\\n              -v \"$PWD/support/runtime/php-version.php:/opt/acceptance/support/runtime/php-version.php:ro\" \\\n              \"$ref\" php /opt/acceptance/deploy/acceptance/php_security.php\n",
-          "parent": "              -v \"$PWD/deploy/acceptance/php_security.php:/tmp/php_security.php:ro\" \\\n              \"$ref\" php /tmp/php_security.php\n"
+          "parent": "              -v \"$PWD/deploy/acceptance/php_security.php:/tmp/php_security.php:ro\" \\\n              \"$ref\" php /tmp/php_security.php\n",
+          "offset": 1757
         }
-      ]
+      ],
+      "target_bytes": 2860,
+      "target_sha256": "c712fc74eea5f742509e50266af8047b604892c4a2523169487afaae5165bcbd"
     },
     ".github/workflows/rebuild-phutil-map.yml": {
-      "current_bytes": 2700,
-      "current_sha256": "1df42d1bc93140106fbfc1aa8478f41310d05f1739c8592dee60a72d5189ba10",
-      "target_bytes": 2700,
-      "target_sha256": "e3e716164b12a6b6ba4a9654d74e5f55027b57043c30b227448b8f7216c5b758",
+      "current_bytes": 2841,
+      "current_sha256": "215d51526e1125e7bcbd1257dbe8cd67aa0c71db7f9a3a060febe5b500ba2a4c",
       "edits": [
         {
-          "offset": 537,
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+          "parent": "      - uses: actions/checkout@v5\n",
+          "offset": 220
+        },
+        {
+          "current": "      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
+          "parent": "      - uses: shivammathur/setup-php@v2\n",
+          "offset": 530
+        },
+        {
           "current": "          php-version: '8.5.13'\n",
-          "parent": "          php-version: '8.5.12'\n"
+          "parent": "          php-version: '8.5.12'\n",
+          "offset": 631
+        },
+        {
+          "current": "        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n",
+          "parent": "        uses: actions/upload-artifact@v4\n",
+          "offset": 1271
         }
-      ]
+      ],
+      "target_bytes": 2700,
+      "target_sha256": "e3e716164b12a6b6ba4a9654d74e5f55027b57043c30b227448b8f7216c5b758"
     },
     "DOCKER.md": {
       "current_bytes": 59622,
@@ -1950,13 +2075,13 @@
       "edits": [
         {
           "offset": 56353,
-          "current": "\u552f\u4e00\u652f\u6301\u7684 PHP \u5206\u652f\u662f 8.5\uff0c\u6700\u4f4e\u5b89\u5168\u8865\u4e01\u53ca\u751f\u4ea7\u6784\u5efa\u57fa\u7ebf\u4e3a **8.5.13**\u3002\n",
-          "parent": "\u552f\u4e00\u652f\u6301\u7684 PHP \u5206\u652f\u662f 8.5\uff0c\u6700\u4f4e\u5b89\u5168\u8865\u4e01\u53ca\u5f53\u524d\u751f\u4ea7\u955c\u50cf\u4e3a **8.5.12**\u3002\n"
+          "current": "唯一支持的 PHP 分支是 8.5，最低安全补丁及生产构建基线为 **8.5.13**。\n",
+          "parent": "唯一支持的 PHP 分支是 8.5，最低安全补丁及当前生产镜像为 **8.5.12**。\n"
         },
         {
           "offset": 56819,
-          "current": "[8.5.13 \u5347\u7ea7\u8bf4\u660e](docs/releases/php-8.5.13-upgrade.md)\u3002\n",
-          "parent": "[8.5.12 \u5347\u7ea7\u8bf4\u660e](docs/releases/php-8.5.12-upgrade.md)\u3002\n"
+          "current": "[8.5.13 升级说明](docs/releases/php-8.5.13-upgrade.md)。\n",
+          "parent": "[8.5.12 升级说明](docs/releases/php-8.5.12-upgrade.md)。\n"
         }
       ]
     },
@@ -2993,13 +3118,13 @@
       "edits": [
         {
           "offset": 207,
-          "current": "- `Native packages (PHP 8.5.13)` \u2014 all registered native packages, deterministic\n",
-          "parent": "- `Native packages (PHP 8.5.12)` \u2014 all registered native packages, deterministic\n"
+          "current": "- `Native packages (PHP 8.5.13)` — all registered native packages, deterministic\n",
+          "parent": "- `Native packages (PHP 8.5.12)` — all registered native packages, deterministic\n"
         },
         {
           "offset": 418,
-          "current": "- `runtime-compatibility (8.5.13)` \u2014 runtime safety and selective upstream fixes.\n",
-          "parent": "- `runtime-compatibility (8.5.12)` \u2014 runtime safety and selective upstream fixes.\n"
+          "current": "- `runtime-compatibility (8.5.13)` — runtime safety and selective upstream fixes.\n",
+          "parent": "- `runtime-compatibility (8.5.12)` — runtime safety and selective upstream fixes.\n"
         },
         {
           "offset": 1362,
@@ -3023,41 +3148,41 @@
     },
     "support/governance/media-session-ci/prepare.py": {
       "current_bytes": 3128,
-      "current_sha256": "9a8162626d3ea1e39e0232df3c0c42a3944c83e65b2c9a4f881081a2ab5582f5",
-      "target_bytes": 1383,
-      "target_sha256": "00ed4d415a8d84cb0dda4556279ac56c3f07e6c4aece3a2a0532016a36e2a127",
+      "current_sha256": "c14443b637c75fbdac9bd1d82733fc7ea580e294af26ec6334992605f3aa8ebd",
       "edits": [
         {
-          "offset": 0,
           "current": "\"\"\"Bind the current locked PHP build ID and fixed MySQL image to the runner's 3-key config.\"\"\"\nimport argparse,hashlib,json,os,re,subprocess\n",
-          "parent": "\"\"\"Bind only explicitly pulled immutable CI images to the runner's 3-key config.\"\"\"\nimport argparse,json,os,re,subprocess\n"
+          "parent": "\"\"\"Bind only explicitly pulled immutable CI images to the runner's 3-key config.\"\"\"\nimport argparse,json,os,re,subprocess\n",
+          "offset": 0
         },
         {
-          "offset": 166,
           "current": "LEGACY_PHP_DATA='ghcr.io/soulteary/phorge@sha256:6e5b5b230fa07c0d4b1b0c6a948791ed77eb1583c54a13d7c8b2f7927adc7dda'\n",
-          "parent": "PHP='ghcr.io/soulteary/phorge@sha256:6e5b5b230fa07c0d4b1b0c6a948791ed77eb1583c54a13d7c8b2f7927adc7dda'\n"
+          "parent": "PHP='ghcr.io/soulteary/phorge@sha256:6e5b5b230fa07c0d4b1b0c6a948791ed77eb1583c54a13d7c8b2f7927adc7dda'\n",
+          "offset": 166
         },
         {
-          "offset": 367,
-          "current": "BUILD_LOCK_SHA='326365d5549659bb285dde95059e3daf7bc33f26ce7191efa9c8428e1255fcdc'\ndef build_arguments(root):\n raw=(Path(root)/'deploy/acceptance/build-lock.json').read_bytes()\n if hashlib.sha256(raw).hexdigest()!=BUILD_LOCK_SHA:raise ValueError('unreviewed build lock')\n lock=json.loads(raw)\n return ['--build-arg', 'PHP_BASE_IMAGE='+lock['images']['php'], '--build-arg', 'APCU_VERSION='+lock['apcu'], '--build-arg', 'APCU_SHA256='+lock['apcuSHA256'], '--build-arg', 'DEBIAN_SNAPSHOT='+lock['debianSnapshot']]\ndef build_runtime(root,iidfile,configdir):\n args=build_arguments(root)\n subprocess.run(['/usr/bin/docker','--config',str(configdir),'--host','unix:///var/run/docker.sock','build','--iidfile',str(iidfile)]+args+['--file',str(Path(root)/'Dockerfile'),str(root)],env={'PATH':os.defpath},check=True,stdout=subprocess.DEVNULL,timeout=1200)\n value=Path(iidfile).read_text().strip()\n if not re.fullmatch('sha256:[a-f0-9]{64}',value):raise ValueError('exact built image ID required')\n return value\n\ndef bind(output,php_image_id):\n if type(php_image_id)is not str or not re.fullmatch('sha256:[a-f0-9]{64}',php_image_id):raise ValueError('exact built image ID required')\n",
-          "parent": "def bind(output):\n"
+          "current": "BUILD_LOCK_SHA='89ca2dc0085da23578e6637ad5013a7bacb6d56fee29e6595976ae5dd11fa0d8'\ndef build_arguments(root):\n raw=(Path(root)/'deploy/acceptance/build-lock.json').read_bytes()\n if hashlib.sha256(raw).hexdigest()!=BUILD_LOCK_SHA:raise ValueError('unreviewed build lock')\n lock=json.loads(raw)\n return ['--build-arg', 'PHP_BASE_IMAGE='+lock['images']['php'], '--build-arg', 'APCU_VERSION='+lock['apcu'], '--build-arg', 'APCU_SHA256='+lock['apcuSHA256'], '--build-arg', 'DEBIAN_SNAPSHOT='+lock['debianSnapshot']]\ndef build_runtime(root,iidfile,configdir):\n args=build_arguments(root)\n subprocess.run(['/usr/bin/docker','--config',str(configdir),'--host','unix:///var/run/docker.sock','build','--iidfile',str(iidfile)]+args+['--file',str(Path(root)/'Dockerfile'),str(root)],env={'PATH':os.defpath},check=True,stdout=subprocess.DEVNULL,timeout=1200)\n value=Path(iidfile).read_text().strip()\n if not re.fullmatch('sha256:[a-f0-9]{64}',value):raise ValueError('exact built image ID required')\n return value\n\ndef bind(output,php_image_id):\n if type(php_image_id)is not str or not re.fullmatch('sha256:[a-f0-9]{64}',php_image_id):raise ValueError('exact built image ID required')\n",
+          "parent": "def bind(output):\n",
+          "offset": 367
         },
         {
-          "offset": 1643,
           "current": " for name,ref in [('php_image',php_image_id),('mysql_image',MYSQL)]:\n",
-          "parent": " for name,ref in [('php_image',PHP),('mysql_image',MYSQL)]:\n"
+          "parent": " for name,ref in [('php_image',PHP),('mysql_image',MYSQL)]:\n",
+          "offset": 1643
         },
         {
-          "offset": 2084,
           "current": "  if name=='php_image' and ids[name]!=php_image_id:raise ValueError('built image ID mismatch')\n",
-          "parent": ""
+          "parent": "",
+          "offset": 2084
         },
         {
-          "offset": 2522,
           "current": " p=argparse.ArgumentParser();p.add_argument('--output');p.add_argument('--php-image-id');p.add_argument('--build-root');p.add_argument('--iidfile');p.add_argument('--docker-config');a=p.parse_args()\n if a.build_root:\n  if not a.iidfile or not a.docker_config or a.output or a.php_image_id:p.error('exclusive build arguments required')\n  print(build_runtime(a.build_root,a.iidfile,a.docker_config))\n else:\n  if not a.output or not a.php_image_id or a.iidfile or a.docker_config:p.error('output and exact php-image-id required')\n  bind(a.output,a.php_image_id);print('{\"immutable_local_images_bound\":true}')\n",
-          "parent": " p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args();bind(a.output);print('{\"immutable_local_images_bound\":true}')\n"
+          "parent": " p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args();bind(a.output);print('{\"immutable_local_images_bound\":true}')\n",
+          "offset": 2522
         }
-      ]
+      ],
+      "target_bytes": 1383,
+      "target_sha256": "00ed4d415a8d84cb0dda4556279ac56c3f07e6c4aece3a2a0532016a36e2a127"
     },
     "docs/governance/batch-1-contracts.md": {
       "current_bytes": 13282,
@@ -3107,47 +3232,62 @@
     },
     "support/governance/organization/http-owned-process/go.mod": {
       "current_bytes": 89,
-      "current_sha256": "0863fa3c6d38295417c2a8d60f14cc0f385fe6704d22178e1632b0b646093f27",
-      "target_bytes": 89,
-      "target_sha256": "9cf9fe1d1d44e9b94f8b8316ecb0341ddbb6c049ec0e9af9cb4414894a85480f",
+      "current_sha256": "b1ab82f20d5093eeae51ffd2d3e2270d2e398de707c71165ed4eaa7174227dd5",
       "edits": [
         {
-          "offset": 53,
-          "current": "5",
-          "parent": "3"
+          "current": "go 1.27.5\n",
+          "parent": "go 1.27.3\n",
+          "offset": 45
+        },
+        {
+          "current": "require golang.org/x/sys v0.51.0\n",
+          "parent": "require golang.org/x/sys v0.49.0\n",
+          "offset": 56
         }
-      ]
+      ],
+      "target_bytes": 89,
+      "target_sha256": "9cf9fe1d1d44e9b94f8b8316ecb0341ddbb6c049ec0e9af9cb4414894a85480f"
     },
     "support/governance/recovery/owned-process/go.mod": {
       "current_bytes": 84,
-      "current_sha256": "c3ea705846d0db6c39ac6285de51329a0e72dc03f1934e981e078756bf94f101",
-      "target_bytes": 84,
-      "target_sha256": "97c496787332bc564a4ff93c21e7fea6b835aa56f21d598341ab031346c52856",
+      "current_sha256": "8e7074459bc18863b8b123e7e5df552a2a0b6be05873f77671f8a04eb4c4cf9f",
       "edits": [
         {
-          "offset": 48,
-          "current": "5",
-          "parent": "3"
+          "current": "go 1.27.5\n",
+          "parent": "go 1.27.3\n",
+          "offset": 40
+        },
+        {
+          "current": "require golang.org/x/sys v0.51.0\n",
+          "parent": "require golang.org/x/sys v0.49.0\n",
+          "offset": 51
         }
-      ]
+      ],
+      "target_bytes": 84,
+      "target_sha256": "97c496787332bc564a4ff93c21e7fea6b835aa56f21d598341ab031346c52856"
     },
     "tests/governance/native_rr_ci/provenance.py": {
       "current_bytes": 3766,
-      "current_sha256": "a5b4222b61f56c782d2af64d3d4e58544e6a23f630b1d56ae397eb2d9489172b",
-      "target_bytes": 3766,
-      "target_sha256": "5769afd0db594d7e13251c2722902e5a99038c1d58eeb1f9eb7be5b480afe3c3",
+      "current_sha256": "358aa674934f656b39f426524c23bda481a13b495b46f7ff567e965b29aae207",
       "edits": [
         {
-          "offset": 1532,
-          "current": "5",
-          "parent": "3"
+          "current": "DEP={'Path':'golang.org/x/sys','Version':'v0.51.0','Sum':'h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s='}\n",
+          "parent": "DEP={'Path':'golang.org/x/sys','Version':'v0.49.0','Sum':'h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA='}\n",
+          "offset": 817
         },
         {
-          "offset": 2640,
-          "current": "5",
-          "parent": "3"
+          "current": " if type(info)is not dict or info.get('GoVersion')!='go1.27.5' or info.get('Path')!=MODULE or info.get('Main')!={'Path':MODULE,'Version':'(devel)'}or info.get('Deps')!=[DEP]:raise ValueError('module provenance refused')\n",
+          "parent": " if type(info)is not dict or info.get('GoVersion')!='go1.27.3' or info.get('Path')!=MODULE or info.get('Main')!={'Path':MODULE,'Version':'(devel)'}or info.get('Deps')!=[DEP]:raise ValueError('module provenance refused')\n",
+          "offset": 1472
+        },
+        {
+          "current": " return {'revision':revision,'arch':arch,'go':'go1.27.5','CGO_ENABLED':0,'modified':False}\n",
+          "parent": " return {'revision':revision,'arch':arch,'go':'go1.27.3','CGO_ENABLED':0,'modified':False}\n",
+          "offset": 2586
         }
-      ]
+      ],
+      "target_bytes": 3766,
+      "target_sha256": "5769afd0db594d7e13251c2722902e5a99038c1d58eeb1f9eb7be5b480afe3c3"
     },
     "tests/governance/private_mail_ci/observer/go.mod": {
       "current_bytes": 48,
@@ -3210,6 +3350,32 @@
           "parent": "3"
         }
       ]
+    },
+    "support/governance/organization/http-owned-process/go.sum": {
+      "current_bytes": 153,
+      "current_sha256": "91648f9cc6897117373753818cd21a6584153258125df981772a50da587cead9",
+      "edits": [
+        {
+          "current": "golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\ngolang.org/x/sys v0.51.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=\n",
+          "parent": "golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=\ngolang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=\n",
+          "offset": 0
+        }
+      ],
+      "target_bytes": 153,
+      "target_sha256": "cde7b21c6627bd3cfc042453150e8eaf8b6c80aa2df25d96f48b038050945f03"
+    },
+    "support/governance/recovery/owned-process/go.sum": {
+      "current_bytes": 153,
+      "current_sha256": "91648f9cc6897117373753818cd21a6584153258125df981772a50da587cead9",
+      "edits": [
+        {
+          "current": "golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=\ngolang.org/x/sys v0.51.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=\n",
+          "parent": "golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=\ngolang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=\n",
+          "offset": 0
+        }
+      ],
+      "target_bytes": 153,
+      "target_sha256": "cde7b21c6627bd3cfc042453150e8eaf8b6c80aa2df25d96f48b038050945f03"
     }
   }
 }
