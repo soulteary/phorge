@@ -76,71 +76,81 @@
       "target_sha256": "aa476d68759dd7bbf38193f585b1480b168a8218dc7d1927d1ea575a5ca1b5a2"
     },
     ".github/workflows/gorge-runtime-contracts.yml": {
-      "current_bytes": 18357,
-      "current_sha256": "bd51726e71177aabb2b3c9cef89463c97ae272ed3f9eb16588a9213af4b55201",
+      "current_bytes": 18478,
+      "current_sha256": "73f8857776082782cc7503f3011c899f35f515a6d244fb8963f460a2daef529e",
       "edits": [
         {
-          "current": "  media-isolation:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - family: mysql\n            image: mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7\n          - family: mariadb\n            image: mariadb@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae\n    services:\n      database:\n        image: ${{ matrix.image }}\n        env:\n          MYSQL_ROOT_PASSWORD: media-isolation-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin --protocol=tcp --host=127.0.0.1 ping --silent\" --health-interval 5s --health-timeout 3s --health-retries 30\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl\n          coverage: none\n      - name: Verify isolation row validation without database access\n        run: |\n          php -r 'require \"tests/contract/bootstrap.php\"; $test = new PhorgeGovernanceMediaExchangeServiceTestCase(); $test->testIsolationRowsKeepExactNamesAndKnownNativeValues(); $assertions = new ReflectionProperty(PhutilTestCase::class, \"assertions\"); if ($assertions->getValue($test) !== 22) { throw new RuntimeException(\"Unexpected assertion count.\"); }'\n      - name: Verify isolated media transactions and cleanup\n        env:\n          PHORGE_MEDIA_ISOLATION_TEST: '1'\n          PHORGE_MEDIA_DATABASE_FAMILY: ${{ matrix.family }}\n          PHORGE_MEDIA_MYSQL_HOST: 127.0.0.1\n          PHORGE_MEDIA_MYSQL_PASSWORD: media-isolation-test-only\n        run: php tests/contract/runtime/media-isolation.php\n  proxy-session-identity:\n    runs-on: ubuntu-latest\n    services:\n      mysql:\n        image: mysql:8.0\n        env:\n          MYSQL_ROOT_PASSWORD: proxy-session-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin ping -pproxy-session-test-only\" --health-interval 5s --health-timeout 3s --health-retries 30\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl, dom\n          coverage: none\n      - name: Prepare isolated authentication test database\n        run: |\n          php scripts/runtime/build.php all\n          mkdir -p conf/local\n          php -r '$db=new mysqli(\"127.0.0.1\",\"root\",\"proxy-session-test-only\",\"\",3306); $db->query(\"SET GLOBAL sql_mode = '\\''STRICT_ALL_TABLES'\\''\"); file_put_contents(\"conf/local/local.json\",json_encode([\"mysql.host\"=>\"127.0.0.1\",\"mysql.port\"=>\"3306\",\"mysql.user\"=>\"root\",\"mysql.pass\"=>\"proxy-session-test-only\"]));'\n      - name: Verify proxy identity and explicit account linking\n        run: |\n          php bin/unit --no-coverage \\\n            src/applications/auth/__tests__/PhabricatorTraefikSessionIdentityTestCase.php \\\n            src/applications/auth/__tests__/PhabricatorTraefikAuthProviderTestCase.php\n      - name: Verify native Almanac inventory boundaries\n        run: php bin/unit --no-coverage src/applications/almanac/__tests__/AlmanacInventoryBoundaryTestCase.php\n",
-          "parent": "",
+          "current": "  media-isolation:\n",
+          "parent": "  runtime-compatibility:\n",
           "offset": 414
         },
         {
-          "current": "        php: ['8.5.13']\n",
+          "current": "    timeout-minutes: 10\n",
+          "parent": "",
+          "offset": 460
+        },
+        {
+          "current": "        include:\n          - family: mysql\n            image: mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7\n          - family: mariadb\n            image: mariadb@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae\n    services:\n      database:\n        image: ${{ matrix.image }}\n        env:\n          MYSQL_ROOT_PASSWORD: media-isolation-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin --protocol=tcp --host=127.0.0.1 ping --silent\" --health-interval 5s --health-timeout 3s --health-retries 30\n",
           "parent": "        php: ['8.5.12']\n",
-          "offset": 4086
+          "offset": 535
+        },
+        {
+          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl\n          coverage: none\n      - name: Verify isolation row validation without database access\n        run: |\n          php -r 'require \"tests/contract/bootstrap.php\"; $test = new PhorgeGovernanceMediaExchangeServiceTestCase(); $test->testIsolationRowsKeepExactNamesAndKnownNativeValues(); $assertions = new ReflectionProperty(PhutilTestCase::class, \"assertions\"); if ($assertions->getValue($test) !== 22) { throw new RuntimeException(\"Unexpected assertion count.\"); }'\n      - name: Verify isolated media transactions and cleanup\n        env:\n          PHORGE_MEDIA_ISOLATION_TEST: '1'\n          PHORGE_MEDIA_DATABASE_FAMILY: ${{ matrix.family }}\n          PHORGE_MEDIA_MYSQL_HOST: 127.0.0.1\n          PHORGE_MEDIA_MYSQL_PASSWORD: media-isolation-test-only\n        run: php tests/contract/runtime/media-isolation.php\n  proxy-session-identity:\n    runs-on: ubuntu-latest\n    services:\n      mysql:\n        image: mysql:8.0\n        env:\n          MYSQL_ROOT_PASSWORD: proxy-session-test-only\n          MYSQL_ROOT_HOST: '%'\n        ports: ['3306:3306']\n        options: --health-cmd \"mysqladmin ping -pproxy-session-test-only\" --health-interval 5s --health-timeout 3s --health-retries 30\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n        with:\n          php-version: '8.5.13'\n          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0\n          extensions: mysqli, mbstring, curl, dom\n          coverage: none\n      - name: Prepare isolated authentication test database\n        run: |\n          php scripts/runtime/build.php all\n          mkdir -p conf/local\n          php -r '$db=new mysqli(\"127.0.0.1\",\"root\",\"proxy-session-test-only\",\"\",3306); $db->query(\"SET GLOBAL sql_mode = '\\''STRICT_ALL_TABLES'\\''\"); file_put_contents(\"conf/local/local.json\",json_encode([\"mysql.host\"=>\"127.0.0.1\",\"mysql.port\"=>\"3306\",\"mysql.user\"=>\"root\",\"mysql.pass\"=>\"proxy-session-test-only\"]));'\n      - name: Verify proxy identity and explicit account linking\n        run: |\n          php bin/unit --no-coverage \\\n            src/applications/auth/__tests__/PhabricatorTraefikSessionIdentityTestCase.php \\\n            src/applications/auth/__tests__/PhabricatorTraefikAuthProviderTestCase.php\n      - name: Verify native Almanac inventory boundaries\n        run: php bin/unit --no-coverage src/applications/almanac/__tests__/AlmanacInventoryBoundaryTestCase.php\n  runtime-compatibility:\n    runs-on: ubuntu-24.04\n    strategy:\n      fail-fast: false\n      matrix:\n        php: ['8.5.13']\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
+          "parent": "      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n",
+          "offset": 1165
+        },
+        {
+          "current": "      - name: Activate the exact PHP 8.5.13 CLI for source qualification\n        run: bash scripts/ci/setup-php-8.5.13.sh\n",
+          "parent": "",
+          "offset": 4482
         },
         {
           "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
           "parent": "      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n",
-          "offset": 4121
-        },
-        {
-          "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
-          "parent": "      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n",
-          "offset": 6436
+          "offset": 6557
         },
         {
           "current": "          php-version: '8.5.13'\n",
           "parent": "          php-version: '8.5.12'\n",
-          "offset": 6618
+          "offset": 6739
         },
         {
           "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
           "parent": "      - uses: actions/checkout@v6\n",
-          "offset": 8521
+          "offset": 8642
         },
         {
           "current": "      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0\n",
           "parent": "      - uses: actions/setup-go@v6\n",
-          "offset": 8727
+          "offset": 8848
         },
         {
           "current": "      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n",
           "parent": "      - uses: actions/upload-artifact@v4\n",
-          "offset": 12045
+          "offset": 12166
         },
         {
           "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
           "parent": "      - uses: actions/checkout@v6\n      - uses: shivammathur/setup-php@v2\n",
-          "offset": 15464
+          "offset": 15585
         },
         {
           "current": "          php-version: '8.5.13'\n",
           "parent": "          php-version: '8.5.12'\n",
-          "offset": 15646
+          "offset": 15767
         },
         {
           "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
           "parent": "      - uses: actions/checkout@v6\n",
-          "offset": 16631
+          "offset": 16752
         }
       ],
       "target_bytes": 14318,
       "target_sha256": "1fac4ce6d96459d41d5f86f618c987b0e9678a180afe19111888a369d623ef77"
     },
     ".github/workflows/native-rr-owner-build.yml": {
-      "current_bytes": 3166,
-      "current_sha256": "22440a800b122a12b11cc9a281a332f5d48e35474076cc36f9320adff0619847",
+      "current_bytes": 3287,
+      "current_sha256": "1cfe58c0adfde9bd6753c444ac9ac73d31bc884ca95ed5baa88bcb19090cf2cf",
       "edits": [
         {
           "current": "  workflow_call:\n    inputs:\n      expected_head:\n        required: true\n        type: string\n",
@@ -153,44 +163,54 @@
           "offset": 156
         },
         {
+          "current": "    runs-on: ubuntu-24.04\n",
+          "parent": "    runs-on: ubuntu-latest\n",
+          "offset": 368
+        },
+        {
           "current": "      NATIVE_RR_EXPECTED_HEAD: ${{ inputs.expected_head }}\n      NATIVE_RR_WORKFLOW_SHA: ${{ github.workflow_sha }}\n      NATIVE_RR_RELEASE_TAG: ${{ github.event.inputs.release_tag }}\n",
           "parent": "",
-          "offset": 801
+          "offset": 800
         },
         {
           "current": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
           "parent": "      - uses: actions/checkout@v6\n",
-          "offset": 996
+          "offset": 995
         },
         {
           "current": "      - name: Require exact full-tier caller checkpoint\n        env:\n          FOCUSED_EXPECTED_HEAD: ${{ inputs.expected_head }}\n        run: |\n          python3 -B scripts/ci/focused_workflows.py bind-head --expected-head \"$FOCUSED_EXPECTED_HEAD\"\n      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0\n",
           "parent": "      - uses: actions/setup-go@v6\n",
-          "offset": 1153
+          "offset": 1152
         },
         {
           "current": "          go-version: '1.27.5'\n",
           "parent": "          go-version: '1.27.3'\n",
-          "offset": 1497
+          "offset": 1496
         },
         {
           "current": "          go -C support/governance/recovery/owned-process mod download golang.org/x/sys@v0.51.0\n",
           "parent": "          go -C support/governance/recovery/owned-process mod download golang.org/x/sys@v0.49.0\n",
-          "offset": 2026
+          "offset": 2025
         },
         {
           "current": "      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0\n",
           "parent": "      - uses: shivammathur/setup-php@v2\n",
-          "offset": 2267
+          "offset": 2266
         },
         {
           "current": "          php-version: '8.5.13'\n",
           "parent": "          php-version: '8.5.12'\n",
-          "offset": 2368
+          "offset": 2367
+        },
+        {
+          "current": "      - name: Activate the exact PHP 8.5.13 CLI for source qualification\n        run: bash scripts/ci/setup-php-8.5.13.sh\n",
+          "parent": "",
+          "offset": 2539
         },
         {
           "current": "      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n",
           "parent": "      - uses: actions/upload-artifact@v4\n",
-          "offset": 2903
+          "offset": 3024
         }
       ],
       "target_bytes": 3380,

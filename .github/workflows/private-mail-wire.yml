@@ -75,6 +75,8 @@ jobs:
           extensions: mysqli, mbstring, curl, gd, zip, dom, xmlreader, xmlwriter
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
           coverage: none
+      - name: Activate the exact PHP 8.5.13 CLI for source qualification
+        run: bash scripts/ci/setup-php-8.5.13.sh
       - name: Verify test-only harness units
         working-directory: tests/governance/private_mail_ci
         run: |

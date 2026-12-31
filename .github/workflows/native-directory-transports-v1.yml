@@ -20,7 +20,7 @@ permissions:
   contents: read
 jobs:
   directory-transports:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       mysql:
@@ -66,6 +66,8 @@ jobs:
           extensions: mysqli, mbstring, curl, gd, zip, dom, xmlreader, xmlwriter
           tools: composer:2.11.1
           coverage: none
+      - name: Activate the exact PHP 8.5.13 CLI for source qualification
+        run: bash scripts/ci/setup-php-8.5.13.sh
       - name: Existing retained runtime and two standard mapper passes
         run: |
           python3 -B scripts/governance/check_directory_transports_task_source_v2.py --expected-checkpoint "$EXPECTED_SOURCE_CHECKPOINT"
