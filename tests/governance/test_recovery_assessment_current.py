@@ -145,7 +145,13 @@ class CurrentAssessment(unittest.TestCase):
   self.assertIn('--expected-checkpoint "$EXPECTED_SOURCE_CHECKPOINT"',run)
   self.assertEqual(workflow['jobs']['assessment-credential-owner']['services']['mysql']['image'],'mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7')
   self.assertEqual({k:v for k,v in workflow.items()if k not in ('jobs','on',True,'concurrency')},{k:v for k,v in parent.items()if k not in ('jobs','on',True,'concurrency')})
-  self.assertEqual([step.get('name')for step in steps if step.get('name')not in ('Bind external event head and isolated PUBLIC verification home','Require exact full-tier caller checkpoint')],[step.get('name')for step in parent['jobs']['assessment-credential-owner']['steps']])
+  activation={'name':'Activate the exact PHP 8.5.13 CLI for source qualification','run':'bash scripts/ci/setup-php-8.5.13.sh'}
+  setup,=[i for i,step in enumerate(steps) if step.get('uses','').startswith('shivammathur/setup-php@')]
+  self.assertEqual(steps[setup+1],activation)
+  expected=list(parent['jobs']['assessment-credential-owner']['steps'])
+  prior_setup,=[i for i,step in enumerate(expected) if step.get('uses','').startswith('shivammathur/setup-php@')]
+  expected.insert(prior_setup+1,activation)
+  self.assertEqual([step.get('name')for step in steps if step.get('name')not in ('Bind external event head and isolated PUBLIC verification home','Require exact full-tier caller checkpoint')],[step.get('name')for step in expected])
   self.assertEqual(run.count('php bin/rebuild-library-map'),2);self.assertNotIn('unittest discover',run)
   for step in steps:
    if step.get('run'):self.assertEqual(subprocess.run(['bash','-n'],input=step['run'],text=True,capture_output=True).returncode,0)

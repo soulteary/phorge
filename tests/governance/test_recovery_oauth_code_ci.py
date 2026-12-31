@@ -278,7 +278,13 @@ class OAuthCI(unittest.TestCase):
    parent=yaml.safe_load(view['parent'])
    current_job=wf['jobs']['oauth-code-owner'];current_text=FOCUSED.read_text()
    self.assertEqual({k:v for k,v in wf.items()if k not in ('jobs','on',True,'concurrency')},{k:v for k,v in parent.items()if k not in ('jobs','on',True,'concurrency')})
-   self.assertEqual([step.get('name')for step in current_job['steps']if step.get('name')not in ('Bind external event head and isolated PUBLIC verification home','Require exact full-tier caller checkpoint')],[step.get('name')for step in parent['jobs']['oauth-code-owner']['steps']])
+   activation={'name':'Activate the exact PHP 8.5.13 CLI for source qualification','run':'bash scripts/ci/setup-php-8.5.13.sh'}
+   setup,=[i for i,step in enumerate(current_job['steps']) if step.get('uses','').startswith('shivammathur/setup-php@')]
+   self.assertEqual(current_job['steps'][setup+1],activation)
+   expected=list(parent['jobs']['oauth-code-owner']['steps'])
+   prior_setup,=[i for i,step in enumerate(expected) if step.get('uses','').startswith('shivammathur/setup-php@')]
+   expected.insert(prior_setup+1,activation)
+   self.assertEqual([step.get('name')for step in current_job['steps']if step.get('name')not in ('Bind external event head and isolated PUBLIC verification home','Require exact full-tier caller checkpoint')],[step.get('name')for step in expected])
    self.assertEqual(current_job['services']['mysql']['image'],'mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7')
    for required in ('run_task_directory_native_v2.py','--role oauth-code','check_oauth_code_task_schema_receipt_v2.py','probe_oauth_code_task_mysql84.php before','probe_oauth_code_task_mysql84.php after','--expected-checkpoint "$EXPECTED_SOURCE_CHECKPOINT"',"module['build_file'](",'tests/atomic/build_directory_file.py','project_oauth_code_failure.py'):self.assertIn(required,current_text)
    for prohibited in ('secrets.','workflow_run:','docker push',"module['build']("):self.assertNotIn(prohibited,current_text)
