@@ -51,6 +51,8 @@ extension=pcntl
 extension=sodium
 date.timezone=UTC
 memory_limit=-1
+; Keep diagnostics out of machine-readable CLI output.
+display_errors=stderr
 opcache.enable_cli=0
 opcache.jit=disable
 opcache.jit_buffer_size=0
@@ -66,6 +68,7 @@ test "$(readlink -f "$(command -v php)")" = "$prefix/php"
 <?php
 if (PHP_VERSION !== "8.5.13" || PHP_SAPI !== "cli" ||
     realpath(PHP_BINARY) !== "/opt/phorge/php-8.5.13/php" ||
+    ini_get("display_errors") !== "stderr" ||
     ini_get("opcache.jit") !== "disable" ||
     ini_get("opcache.jit_buffer_size") !== "0" ||
     ini_get("opcache.enable_cli") !== "0") {
