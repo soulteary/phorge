@@ -1327,6 +1327,12 @@ jobs:
         coverage: none
     - name: Activate the exact PHP 8.5.13 CLI for source qualification
       run: bash scripts/ci/setup-php-8.5.13.sh
+    - name: Governance unit / Install the pinned workflow policy parser
+      run: |
+        python3 -m venv "$RUNNER_TEMP/governance-ci-venv"
+        "$RUNNER_TEMP/governance-ci-venv/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.3
+        "$RUNNER_TEMP/governance-ci-venv/bin/python" -c 'import yaml; assert yaml.__version__ == "6.0.3"'
+        echo "$RUNNER_TEMP/governance-ci-venv/bin" >> "$GITHUB_PATH"
     - name: Governance unit / Install the retained product-boundary checker dependency
       timeout-minutes: 5
       run: |
@@ -1638,6 +1644,12 @@ jobs:
         coverage: none
     - name: Activate the exact PHP 8.5.13 CLI for source qualification
       run: bash scripts/ci/setup-php-8.5.13.sh
+    - name: Governance unit / Install the pinned workflow policy parser
+      run: |
+        python3 -m venv "$RUNNER_TEMP/governance-ci-venv"
+        "$RUNNER_TEMP/governance-ci-venv/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.3
+        "$RUNNER_TEMP/governance-ci-venv/bin/python" -c 'import yaml; assert yaml.__version__ == "6.0.3"'
+        echo "$RUNNER_TEMP/governance-ci-venv/bin" >> "$GITHUB_PATH"
     - name: Governance unit / Install the retained product-boundary checker dependency
       timeout-minutes: 5
       run: |
@@ -1949,6 +1961,12 @@ jobs:
         coverage: none
     - name: Activate the exact PHP 8.5.13 CLI for source qualification
       run: bash scripts/ci/setup-php-8.5.13.sh
+    - name: Governance unit / Install the pinned workflow policy parser
+      run: |
+        python3 -m venv "$RUNNER_TEMP/governance-ci-venv"
+        "$RUNNER_TEMP/governance-ci-venv/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.3
+        "$RUNNER_TEMP/governance-ci-venv/bin/python" -c 'import yaml; assert yaml.__version__ == "6.0.3"'
+        echo "$RUNNER_TEMP/governance-ci-venv/bin" >> "$GITHUB_PATH"
     - name: Governance unit / Install the retained product-boundary checker dependency
       timeout-minutes: 5
       run: |
