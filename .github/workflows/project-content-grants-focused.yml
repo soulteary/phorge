@@ -24,7 +24,7 @@ permissions:
 jobs:
   native-content-grants:
     name: Focused native content grant metadata (PHP 8.5.13)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     defaults:
       run:
@@ -70,6 +70,8 @@ jobs:
           extensions: mysqli, mbstring, curl, gd, zip, dom, xmlreader, xmlwriter
           tools: composer:2.11.1
           coverage: none
+      - name: Activate the exact PHP 8.5.13 CLI for source qualification
+        run: bash scripts/ci/setup-php-8.5.13.sh
       - name: Bind current source and run offline controls
         run: |
           umask 077

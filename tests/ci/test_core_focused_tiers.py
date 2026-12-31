@@ -46,6 +46,14 @@ class FocusedInventory(unittest.TestCase):
     self.assertEqual(set(original['jobs']),set(current['jobs']))
     for job in current['jobs'].values():
      job['steps']=[s for s in job['steps']if s.get('name')!=m.BIND_STEP]
+     if name!='native-media-session-positive-sql.yml':
+      # Check the exact runner and activation before comparing all other steps.
+      self.assertEqual(job['runs-on'],'ubuntu-24.04')
+      if name!='private-mail-wire.yml':job['runs-on']='ubuntu-latest'
+      index,=[i for i,s in enumerate(job['steps']) if s.get('uses','').startswith('shivammathur/setup-php@')]
+      self.assertEqual(job['steps'].pop(index+1),{
+       'name':'Activate the exact PHP 8.5.13 CLI for source qualification',
+       'run':'bash scripts/ci/setup-php-8.5.13.sh'})
      if name=='native-media-session-positive-sql.yml':
       matches=[i for i,step in enumerate(job['steps'])if step.get('name')=='Build current locked PHP runtime and pull fixed MySQL index']
       self.assertEqual(len(matches),1)

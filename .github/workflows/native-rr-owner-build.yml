@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   owner-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
       mysql:
@@ -62,6 +62,8 @@ jobs:
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
           extensions: mysqli, mbstring, posix
           coverage: none
+      - name: Activate the exact PHP 8.5.13 CLI for source qualification
+        run: bash scripts/ci/setup-php-8.5.13.sh
       - name: Build same-source owner and execute isolated hosted RR21
         env:
           NATIVE_RR_LOCKED_GOMODCACHE: ${{ runner.temp }}/native-rr-module-cache

@@ -24,7 +24,7 @@ permissions:
 jobs:
   oauth-authorization-owner:
     name: Focused OAuth client-authorization SQL20 (PHP 8.5.13)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
@@ -71,6 +71,8 @@ jobs:
           extensions: mysqli, mbstring, curl, gd, zip, dom, xmlreader, xmlwriter
           tools: composer:2.11.1
           coverage: none
+      - name: Activate the exact PHP 8.5.13 CLI for source qualification
+        run: bash scripts/ci/setup-php-8.5.13.sh
       - name: Own fresh focused output and require the reviewed pair
         run: |
           umask 077
