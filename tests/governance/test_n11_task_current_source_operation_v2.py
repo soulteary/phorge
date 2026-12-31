@@ -108,6 +108,6 @@ class CurrentPairParentData(unittest.TestCase):
    self.assertNotIn("go-version: '1.27.3'",workflow)
    lock=json.loads(ctx.current('deploy/acceptance/build-lock.json'))
    self.assertEqual(lock['images']['go'],'docker.io/library/golang@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868')
-   self.assertEqual(lock['images']['alpine'],'docker.io/library/alpine@sha256:5291449c3df73caf6ed85e649dec1b9e818b39a5d8c871e97afc13e9cd5e8fa8')
+   self.assertEqual(lock['images']['alpine'],'docker.io/library/alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf')
 
 if __name__=='__main__':unittest.main()
